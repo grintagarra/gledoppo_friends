@@ -1,0 +1,25 @@
+# Dipendenze
+node_modules/
+
+# Build / cache
+dist/
+.angular/
+coverage/
+
+# Dati runtime del backend
+backend/data/
+
+# Mosquitto runtime
+mosquitto/data/
+mosquitto/log/
+
+# Ambiente
+.env
+.env.*
+
+# IDE / OS
+.idea/workspace.xml
+.idea/shelf/
+.vscode/
+.DS_Store
+*.log
