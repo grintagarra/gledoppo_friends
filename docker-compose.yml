@@ -15,9 +15,11 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3000
+      # collegamento diretto al Gledopto via HTTP (se vuoto si usa MQTT)
+      WLED_HTTP: http://172.16.12.80
       MQTT_URL: mqtt://mosquitto:1883
       WLED_TOPIC: wled/albero
-      LED_COUNT: 35
+      LED_COUNT: 50
       DATA_FILE: /app/data/state.json
     volumes:
       - backend-data:/app/data

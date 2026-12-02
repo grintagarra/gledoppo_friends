@@ -4,11 +4,13 @@ import { WebSocketServer } from 'ws';
 import { config } from './config.js';
 import { Store } from './store.js';
 import { Wled } from './wled.js';
+import { WledHttp } from './wled-http.js';
 
 const store = new Store(config);
 await store.load();
 
-const wled = new Wled(config);
+const wled = config.wledHttp ? new WledHttp(config) : new Wled(config);
+console.log(`[wled] collegamento ${config.wledHttp ? `HTTP diretto a ${config.wledHttp}` : `MQTT via ${config.mqttUrl}`}`);
 wled.connect();
 
 const app = express();
@@ -26,12 +28,24 @@ app.post('/api/people/:id/toggle', (req, res) => {
   res.json(store.toggle(Number(req.params.id)));
 });
 app.post('/api/all', (req, res) => {
-  store.setAll(req.body?.on);
+  store.setAll(req.body?.on, req.body?.color);
   res.json(snapshot());
 });
 app.put('/api/brightness', (req, res) => {
   store.setBrightness(req.body?.value);
   res.json(snapshot());
+});
+
+app.put('/api/effect', (req, res) => {
+  store.setEffect(req.body ?? {});
+  res.json(snapshot());
+});
+// nomi di effetti e palette disponibili sulla centralina (l'indice è l'id WLED)
+app.get('/api/effects', async (_req, res) => {
+  const { effects, palettes } = await wled.effectLists();
+  const named = (list) =>
+    list.map((name, id) => ({ id, name })).filter((e) => e.name && !e.name.startsWith('RSVD') && e.name !== '-');
+  res.json({ effects: named(effects), palettes: named(palettes) });
 });
 
 // gestione errori centralizzata

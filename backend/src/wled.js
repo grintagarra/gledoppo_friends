@@ -48,7 +48,12 @@ export class Wled extends EventEmitter {
   }
 
   status() {
-    return { mqtt: this.mqttConnected, device: this.deviceOnline, topic: this.topic };
+    return { mode: 'mqtt', link: this.mqttConnected, device: this.deviceOnline, target: this.topic };
+  }
+
+  /** Via MQTT non si possono leggere i nomi degli effetti: elenco base. */
+  async effectLists() {
+    return { effects: ['Solid', 'Blink', 'Breathe', 'Wipe', 'Wipe Random', 'Random Colors', 'Sweep', 'Dynamic', 'Colorloop', 'Rainbow'], palettes: ['Default'] };
   }
 
   emitStatus() {

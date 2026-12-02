@@ -1,4 +1,4 @@
-# 🎄 Albero di Natale aziendale – 35 luci, 35 persone
+# 🎄 Albero di Natale aziendale – 50 luci, 50 persone
 
 Ogni luce dell'albero rappresenta una persona della società. Da una pagina web si
 accende/spegne la luce di ciascuno, si sceglie il colore e si rinomina.
@@ -22,10 +22,21 @@ docker compose up -d --build
 
 Apri `http://<ip-del-server>:8080`.
 
+## Collegamento diretto via HTTP (senza Mosquitto)
+
+Se `WLED_HTTP` è impostato (es. `http://172.16.12.80`) il backend comanda il Gledopto con
+`POST /json/state` dell'API JSON di WLED e MQTT non serve. In sviluppo basta il file `backend/.env`:
+
+```
+WLED_HTTP=http://172.16.12.80
+```
+
+In questa modalità la UI legge dalla centralina anche l'elenco di effetti e palette (`GET /api/effects`).
+
 ## Configurare il Gledopto (firmware WLED)
 
 1. Collega la centralina al Wi-Fi e apri la sua pagina web.
-2. **Config → LED Preferences**: lunghezza striscia = **35** (o il numero reale di LED).
+2. **Config → LED Preferences**: lunghezza striscia = **50** (o il numero reale di LED).
 3. **Config → Sync Interfaces → MQTT**:
    - Enable MQTT: ✅
    - Broker: **IP del PC/server dove gira Docker** (non `localhost`)
@@ -50,15 +61,28 @@ Test manuale senza UI:
 docker exec albero-mosquitto mosquitto_pub -t wled/albero/api -m '{"on":true,"bri":200,"seg":{"i":[0,"FF0000"]}}'
 ```
 
+## Persone, reparti e avatar
+
+L'elenco è in `backend/scripts/persone.json`: nome, reparto, descrizione e avatar natalizio
+(personaggio `elfo · renna · pupazzo · omino · pinguino · orso · babbo · stella` + accessorio
+`occhiali · cuffie · casco · corona · sciarpa`). La persona *n* dell'elenco va sul LED *n*; le luci
+rimanenti diventano "Stelline" degli owner. Con il backend acceso:
+
+```bash
+cd backend && npm run import
+```
+
 ## API backend
 
 | Metodo | Percorso                  | Body                                  |
 |--------|---------------------------|---------------------------------------|
 | GET    | `/api/state`              | –                                     |
-| PATCH  | `/api/people/:id`         | `{ name?, color?, on?, led? }`        |
+| PATCH  | `/api/people/:id`         | `{ name?, color?, on?, led?, dept? }` |
 | POST   | `/api/people/:id/toggle`  | –                                     |
-| POST   | `/api/all`                | `{ on: true \| false }`               |
+| POST   | `/api/all`                | `{ on: true \| false, color? }`       |
 | PUT    | `/api/brightness`         | `{ value: 1-255 }`                    |
+| PUT    | `/api/effect`             | `{ fx?, sx?, ix?, pal? }` (0-255, fx 0 = colori per persona) |
+| GET    | `/api/effects`            | – (nomi di effetti e palette)         |
 | WS     | `/ws`                     | riceve `{type:'state'}` / `{type:'device'}` |
 
 Lo stato (nomi, colori, LED) è salvato in `/app/data/state.json` (volume `backend-data`).
@@ -75,7 +99,7 @@ cd backend  && npm test                       # test del payload WLED
 
 ## Prossimi passi possibili
 
-- Import dei 35 nominativi da CSV / elenco aziendale
+- Import dei 50 nominativi da CSV / elenco aziendale
 - Login (admin vs. ognuno accende solo la propria luce)
 - Effetti: "onda", "arcobaleno", accensione a sorpresa all'ora dell'aperitivo
 - Programmazione orari (accensione 8:30, spegnimento 19:00)

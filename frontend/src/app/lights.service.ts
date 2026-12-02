@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AppState, Person, WsMessage } from './models';
+import { AppState, Effect, NamedItem, Person, WsMessage } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class LightsService {
@@ -8,14 +8,23 @@ export class LightsService {
 
   readonly state = signal<AppState | null>(null);
   readonly wsConnected = signal(false);
+  readonly effects = signal<NamedItem[]>([]);
+  readonly palettes = signal<NamedItem[]>([]);
 
   readonly people = computed(() => this.state()?.people ?? []);
   readonly brightness = computed(() => this.state()?.brightness ?? 128);
   readonly device = computed(() => this.state()?.device);
   readonly onCount = computed(() => this.people().filter((p) => p.on).length);
+  readonly effect = computed(() => this.state()?.effect ?? { fx: 0, sx: 128, ix: 128, pal: 0 });
+  /** Persone ordinate per posizione del LED sulla striscia */
+  readonly byLed = computed(() => [...this.people()].sort((a, b) => a.led - b.led));
 
   constructor() {
     this.http.get<AppState>('/api/state').subscribe((s) => this.state.set(s));
+    this.http.get<{ effects: NamedItem[]; palettes: NamedItem[] }>('/api/effects').subscribe((r) => {
+      this.effects.set(r.effects);
+      this.palettes.set(r.palettes);
+    });
     this.connectWs();
   }
 
@@ -24,13 +33,18 @@ export class LightsService {
     this.http.post(`/api/people/${id}/toggle`, {}).subscribe();
   }
 
-  update(id: number, patch: Partial<Pick<Person, 'name' | 'color' | 'on' | 'led'>>) {
+  update(id: number, patch: Partial<Pick<Person, 'name' | 'color' | 'on' | 'led' | 'dept'>>) {
     this.patchLocal(id, (p) => ({ ...p, ...patch }));
     this.http.patch(`/api/people/${id}`, patch).subscribe();
   }
 
-  setAll(on: boolean) {
-    this.http.post('/api/all', { on }).subscribe();
+  setAll(on: boolean, color?: string) {
+    this.http.post('/api/all', { on, color }).subscribe();
+  }
+
+  setEffect(patch: Partial<Effect>) {
+    this.state.update((s) => (s ? { ...s, effect: { ...s.effect, ...patch } } : s));
+    this.http.put('/api/effect', patch).subscribe();
   }
 
   setBrightness(value: number) {
