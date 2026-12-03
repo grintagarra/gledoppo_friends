@@ -45,6 +45,15 @@ export interface NamedItem {
   name: string;
 }
 
+/** Messaggio lasciato sulla bacheca della home IPM */
+export interface Message {
+  id: number;
+  author: string;
+  text: string;
+  at: string; // ISO
+}
+
 export type WsMessage =
   | { type: 'state'; data: AppState }
-  | { type: 'device'; data: DeviceStatus };
+  | { type: 'device'; data: DeviceStatus }
+  | { type: 'messages'; data: Message[] };

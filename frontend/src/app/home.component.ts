@@ -1,14 +1,15 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DEPARTMENTS, DEPARTMENT_ICONS } from './departments';
-import { ElfComponent, ElfRole } from './elf.component';
+import { GrinchComponent, GrinchRole } from './grinch.component';
 import { TreeControlComponent } from './tree-control.component';
 import { LightSettingsComponent } from './light-settings.component';
+import { TemplateSwitcherComponent } from './template-switcher.component';
 import { XmasBackdropComponent } from './xmas-backdrop.component';
 import { XmasTreeComponent } from './xmas-tree.component';
 
-// Elfi intorno all'albero: su desktop posizionati ai lati, su mobile in fila sotto
-const ELVES: { role: ElfRole; pos: string; delay: string }[] = [
+// Grinch intorno all'albero: su desktop posizionati ai lati, su mobile in fila sotto
+const GRINCHES: { role: GrinchRole; pos: string; delay: string }[] = [
   { role: 'qa', pos: 'lg:left-[6%] lg:top-0', delay: '0s' },
   { role: 'dev', pos: 'lg:left-[21%] lg:bottom-0', delay: '0.8s' },
   { role: 'ops', pos: 'lg:right-[21%] lg:bottom-0', delay: '0.4s' },
@@ -17,7 +18,7 @@ const ELVES: { role: ElfRole; pos: string; delay: string }[] = [
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, XmasBackdropComponent, XmasTreeComponent, ElfComponent, TreeControlComponent, LightSettingsComponent],
+  imports: [RouterLink, XmasBackdropComponent, XmasTreeComponent, GrinchComponent, TreeControlComponent, LightSettingsComponent, TemplateSwitcherComponent],
   template: `
     <app-xmas-backdrop>
       <main class="relative z-10 mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 lg:pt-8">
@@ -36,12 +37,12 @@ const ELVES: { role: ElfRole; pos: string; delay: string }[] = [
           <app-xmas-tree #tree class="h-[56vh] min-h-[340px] max-h-[780px] w-full max-w-2xl
                                 drop-shadow-[0_0_60px_rgba(230,189,87,0.25)] lg:h-[52vh]" />
 
-          <!-- la squadra di elfi informatici -->
+          <!-- la squadra di Grinch informatici -->
           <div class="mt-1 grid w-full max-w-xs grid-cols-4 gap-1 sm:max-w-sm lg:contents">
-            @for (e of elves; track e.role) {
-              <app-elf [role]="e.role" [delay]="e.delay"
-                       class="animate-rise motion-reduce:animate-none lg:absolute lg:w-36 xl:w-40"
-                       [class]="e.pos" [style.animation-delay]="0.5 + $index * 0.12 + 's'" />
+            @for (g of grinches; track g.role) {
+              <app-grinch [role]="g.role" [delay]="g.delay"
+                          class="animate-rise motion-reduce:animate-none lg:absolute lg:w-36 xl:w-40"
+                       [class]="g.pos" [style.animation-delay]="0.5 + $index * 0.12 + 's'" />
             }
           </div>
         </section>
@@ -87,13 +88,14 @@ const ELVES: { role: ElfRole; pos: string; delay: string }[] = [
       </main>
 
       <app-light-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+      <app-template-switcher />
     </app-xmas-backdrop>
   `,
 })
 export class HomeComponent {
   readonly departments = DEPARTMENTS;
   readonly icons = DEPARTMENT_ICONS;
-  readonly elves = ELVES;
+  readonly grinches = GRINCHES;
   readonly settingsOpen = signal(false);
   private readonly tree = viewChild.required('tree', { read: ElementRef });
 

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AppState, Effect, NamedItem, Person, WsMessage } from './models';
+import { AppState, Effect, Message, NamedItem, Person, WsMessage } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class LightsService {
@@ -10,6 +10,7 @@ export class LightsService {
   readonly wsConnected = signal(false);
   readonly effects = signal<NamedItem[]>([]);
   readonly palettes = signal<NamedItem[]>([]);
+  readonly messages = signal<Message[]>([]);
 
   readonly people = computed(() => this.state()?.people ?? []);
   readonly brightness = computed(() => this.state()?.brightness ?? 128);
@@ -25,7 +26,13 @@ export class LightsService {
       this.effects.set(r.effects);
       this.palettes.set(r.palettes);
     });
+    this.http.get<Message[]>('/api/messages').subscribe((m) => this.messages.set(m));
     this.connectWs();
+  }
+
+  /** Lascia un messaggio sulla bacheca; tutti lo ricevono via WebSocket */
+  sendMessage(author: string, text: string) {
+    return this.http.post<Message>('/api/messages', { author, text });
   }
 
   toggle(id: number) {
@@ -65,6 +72,7 @@ export class LightsService {
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data) as WsMessage;
       if (msg.type === 'state') this.state.set(msg.data);
+      if (msg.type === 'messages') this.messages.set(msg.data);
       if (msg.type === 'device') this.state.update((s) => (s ? { ...s, device: msg.data } : s));
     };
     ws.onclose = () => {

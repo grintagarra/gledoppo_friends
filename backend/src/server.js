@@ -3,11 +3,14 @@ import express from 'express';
 import { WebSocketServer } from 'ws';
 import { config } from './config.js';
 import { Store } from './store.js';
+import { MessageStore } from './messages.js';
 import { Wled } from './wled.js';
 import { WledHttp } from './wled-http.js';
 
 const store = new Store(config);
 await store.load();
+const messages = new MessageStore(config);
+await messages.load();
 
 const wled = config.wledHttp ? new WledHttp(config) : new Wled(config);
 console.log(`[wled] collegamento ${config.wledHttp ? `HTTP diretto a ${config.wledHttp}` : `MQTT via ${config.mqttUrl}`}`);
@@ -48,6 +51,10 @@ app.get('/api/effects', async (_req, res) => {
   res.json({ effects: named(effects), palettes: named(palettes) });
 });
 
+// bacheca messaggi (template IPM)
+app.get('/api/messages', (_req, res) => res.json(messages.list()));
+app.post('/api/messages', (req, res) => res.status(201).json(messages.add(req.body ?? {})));
+
 // gestione errori centralizzata
 app.use((err, _req, res, _next) => {
   res.status(err.status ?? 500).json({ error: err.message });
@@ -61,7 +68,11 @@ const broadcast = (msg) => {
   const data = JSON.stringify(msg);
   wss.clients.forEach((c) => c.readyState === 1 && c.send(data));
 };
-wss.on('connection', (ws) => ws.send(JSON.stringify({ type: 'state', data: snapshot() })));
+wss.on('connection', (ws) => {
+  ws.send(JSON.stringify({ type: 'state', data: snapshot() }));
+  ws.send(JSON.stringify({ type: 'messages', data: messages.list() }));
+});
+messages.on('change', (list) => broadcast({ type: 'messages', data: list }));
 
 store.on('change', (state) => {
   wled.publish(state);
