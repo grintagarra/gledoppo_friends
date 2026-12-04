@@ -1,0 +1,170 @@
+<div class="ipm relative isolate min-h-dvh text-[#fbf3d9]">
+  <main class="w-full px-4 pb-16 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 lg:px-10">
+    <!-- testata -->
+    <header class="flex flex-wrap items-center gap-3">
+      <a routerLink="/" class="font-serif text-3xl font-black tracking-wider text-[#f0d283]" title="Home">IPM</a>
+      <div class="min-w-0">
+        <h1 class="font-script text-3xl leading-none text-[#f0d283]">Admin</h1>
+        <p class="text-xs text-[#e7a3ad]">regia: <b class="text-[#f6e4ad]">{{ auth.user()?.name }}</b> ·
+          <button type="button" (click)="logout()" class="underline underline-offset-2 hover:text-[#f0d283]">esci</button></p>
+      </div>
+      <span class="ml-auto flex items-center gap-2 rounded-full border border-[#d4a437]/30 bg-[#1c0a10]/80 px-3 py-1.5 text-xs">
+        <span class="size-2 rounded-full" [class]="online() ? 'bg-[#7fe0a8] shadow-[0_0_8px_#7fe0a8]' : 'bg-[#c94a5c]'"></span>
+        Gledopto {{ online() ? 'collegato' : 'non raggiungibile' }}
+        @if (svc.wledUrl(); as url) {
+          · <a [href]="url" target="_blank" rel="noopener" class="text-[#f0d283] underline underline-offset-2">WLED ↗</a>
+        }
+      </span>
+    </header>
+
+    <!-- comandi di tutte le luci -->
+    <section class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Tutte le luci">
+      <div class="panel flex flex-col gap-2">
+        <p class="label">Albero</p>
+        <p class="font-serif text-3xl font-bold"><span class="text-[#f0d283]">{{ svc.onCount() }}</span><span class="text-lg text-[#e7a3ad]">/{{ svc.people().length }} accese</span></p>
+        <div class="flex gap-2">
+          <button type="button" (click)="svc.setAll(true)" [disabled]="!svc.wsConnected()" class="btn-gold flex-1">Accendi tutte</button>
+          <button type="button" (click)="svc.setAll(false)" [disabled]="!svc.wsConnected() || !anyOn()" class="btn flex-1">Spegni tutte</button>
+        </div>
+      </div>
+      <div class="panel flex flex-col gap-2">
+        <p class="label">Luminosità</p>
+        <p class="font-serif text-3xl font-bold text-[#f0d283]">{{ percent() }}%</p>
+        <input type="range" min="1" max="255" [value]="svc.brightness()" [disabled]="!svc.wsConnected()" aria-label="Luminosità"
+               (change)="svc.setBrightness(+$any($event.target).value)" class="h-1.5 w-full cursor-pointer accent-[#d4a437]" />
+      </div>
+      <div class="panel flex flex-col gap-2">
+        <p class="label">Effetto</p>
+        <p class="truncate font-serif text-2xl font-bold text-[#f0d283]">{{ fxName() }}</p>
+        <div class="flex gap-2">
+          <button type="button" (click)="settingsOpen.set(true)" class="btn-gold flex-1">Luci &amp; effetti</button>
+          @if (fx() > 0) {
+            <button type="button" (click)="svc.setEffect({ fx: 0 })" class="btn" title="Torna alle luci singole">Colori fissi</button>
+          }
+        </div>
+      </div>
+      <div class="panel flex flex-col gap-2">
+        <p class="label">PIN</p>
+        <p class="font-serif text-3xl font-bold"><span class="text-[#f0d283]">{{ withPin().size }}</span><span class="text-lg text-[#e7a3ad]"> persone con PIN</span></p>
+        <p class="text-xs text-[#e7a3ad]">Nuovo PIN dalla tabella qui sotto: quello vecchio smette di valere.</p>
+      </div>
+    </section>
+
+    <!-- reparti -->
+    <h2 class="mt-8 font-serif text-2xl font-bold text-[#f0d283]">Reparti</h2>
+    <app-reparti-nav class="mt-2 block" />
+
+    <!-- «Chi offre…?»: vincitori del tabellone della home -->
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#d4a437]/30 bg-[#1c0a10]/80 px-4 py-3 text-sm">
+      <span class="label">Chi offre cosa</span>
+      @for (o of offerte(); track o.slug) {
+        <span class="text-[#f6e4ad]">{{ deptName(o.slug) }}: <b class="text-[#f0d283]">{{ o.name }}</b></span>
+      } @empty {
+        <span class="text-[#e7a3ad]">nessuna estrazione</span>
+      }
+      @if (offerte().length) {
+        <button type="button" (click)="resetOfferte()" class="btn ml-auto"
+                [class.!border-[#ff8a9a]]="confirmReset()">{{ confirmReset() ? 'sicuro? clicca di nuovo' : 'Azzera vincitori' }}</button>
+      }
+    </div>
+
+    <!-- trenino degli auguri: azzera tutti i messaggi -->
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#d4a437]/30 bg-[#1c0a10]/80 px-4 py-3 text-sm">
+      <span class="label">Trenino degli auguri</span>
+      <span class="text-[#f6e4ad]"><b class="text-[#f0d283]">{{ svc.messages().length }}</b> messaggi sul treno</span>
+      @if (clearedMsg()) { <span class="text-[#7fe0a8]" role="status">{{ clearedMsg() }}</span> }
+      @if (svc.messages().length) {
+        <button type="button" (click)="clearMessages()" class="btn ml-auto"
+                [class.!border-[#ff8a9a]]="confirmClearMsg()">{{ confirmClearMsg() ? 'sicuro? clicca di nuovo' : 'Azzera messaggi' }}</button>
+      }
+    </div>
+
+    <!-- persone -->
+    <h2 class="mt-8 font-serif text-2xl font-bold text-[#f0d283]">Persone e luci</h2>
+    @if (newPin(); as np) {
+      <div class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#7fe0a8]/40 bg-[#7fe0a8]/10 px-4 py-3" role="status">
+        <span>Nuovo PIN di <b>{{ np.name }}</b>:</span>
+        <code class="rounded-lg bg-[#16060a] px-3 py-1 font-mono text-2xl tracking-[.3em] text-[#f0d283]">{{ np.pin }}</code>
+        <span class="text-xs text-[#e7a3ad]">Annotalo e consegnalo: non verrà più mostrato.</span>
+        <button type="button" (click)="newPin.set(null)" class="btn ml-auto">fatto</button>
+      </div>
+    }
+    @if (pinError()) { <p class="mt-2 text-sm text-[#ff8a9a]" role="alert">{{ pinError() }}</p> }
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Cerca nome o LED…" aria-label="Cerca"
+             class="min-w-48 flex-1 rounded-full border border-[#d4a437]/40 bg-[#16060a] px-4 py-2 text-sm text-[#f6e4ad] placeholder:text-[#e7a3ad]/50 focus:border-[#f0d283] focus:outline-none" />
+      @for (f of filters(); track f.slug) {
+        <button type="button" (click)="deptFilter.set(f.slug)" [attr.aria-pressed]="deptFilter() === f.slug"
+                class="rounded-full border px-3 py-1.5 text-xs transition"
+                [class]="deptFilter() === f.slug ? 'border-[#f0d283] bg-[#7a1426] text-[#fbf3d9]' : 'border-[#d4a437]/30 text-[#e7a3ad] hover:border-[#d4a437]'">
+          {{ f.name }} <span class="opacity-60">{{ f.n }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="mt-3 overflow-x-auto rounded-2xl border border-[#d4a437]/30 bg-[#1c0a10]/80">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="text-[11px] uppercase tracking-widest text-[#e7a3ad]">
+          <tr class="border-b border-[#d4a437]/20">
+            <th class="px-3 py-2 font-semibold">LED</th>
+            <th class="px-3 py-2 font-semibold">Persona</th>
+            <th class="px-3 py-2 font-semibold">Reparto</th>
+            <th class="px-3 py-2 font-semibold">Colore</th>
+            <th class="px-3 py-2 font-semibold">Luce</th>
+            <th class="px-3 py-2 font-semibold">PIN</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of people(); track p.id) {
+            <tr class="border-b border-[#d4a437]/10 last:border-0">
+              <td class="px-3 py-2 font-mono text-xs text-[#e7a3ad]">#{{ p.led }}</td>
+              <td class="px-3 py-2">
+                <span class="flex items-center gap-2">
+                  <app-avatar [avatar]="p.avatar" [color]="p.color" [dept]="p.dept" class="size-8 shrink-0 rounded-full" />
+                  <input [value]="p.name" maxlength="40" (change)="svc.update(p.id, { name: $any($event.target).value })" [attr.aria-label]="'Nome della luce ' + p.led"
+                         class="w-36 rounded border border-transparent bg-transparent px-1 py-0.5 font-serif text-base font-bold text-[#f6e4ad] hover:border-[#d4a437]/40 focus:border-[#f0d283] focus:outline-none" />
+                </span>
+              </td>
+              <td class="px-3 py-2">
+                <select (change)="svc.update(p.id, { dept: $any($event.target).value })" [attr.aria-label]="'Reparto di ' + p.name"
+                        class="rounded-lg border border-[#d4a437]/30 bg-[#16060a] px-2 py-1 text-xs text-[#f6e4ad]">
+                  @for (d of departments; track d.slug) {
+                    <option [value]="d.slug" [selected]="d.slug === p.dept">{{ d.name }}</option>
+                  }
+                </select>
+              </td>
+              <td class="px-3 py-2">
+                <input type="color" [value]="p.color" (change)="svc.update(p.id, { color: $any($event.target).value })" [attr.aria-label]="'Colore di ' + p.name"
+                       class="size-8 cursor-pointer rounded-full border-2 border-[#d4a437]/60 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0" />
+              </td>
+              <td class="px-3 py-2">
+                <button type="button" role="switch" [attr.aria-checked]="p.on" (click)="svc.toggle(p.id)" [attr.aria-label]="(p.on ? 'Spegni ' : 'Accendi ') + p.name"
+                        class="relative h-6 w-11 rounded-full border transition" [class]="p.on ? 'border-[#f0d283] bg-[#d4a437]' : 'border-[#d4a437]/30 bg-[#16060a]'">
+                  <span class="absolute left-0.5 top-0.5 size-[18px] rounded-full shadow transition-transform" [class]="p.on ? 'translate-x-5 bg-[#4f0b19]' : 'bg-[#e7a3ad]/60'"></span>
+                </button>
+              </td>
+              <td class="px-3 py-2">
+                @if (p.dept === 'scorta') {
+                  <span class="text-xs text-[#e7a3ad]/50">–</span>
+                } @else {
+                  <span class="flex items-center gap-2">
+                    <span class="text-xs" [class]="withPin().has(p.id) ? 'text-[#7fe0a8]' : 'text-[#ff8a9a]'">{{ withPin().has(p.id) ? '● sì' : '● no' }}</span>
+                    <button type="button" (click)="resetPin(p)" class="rounded-full border px-2.5 py-1 text-[11px] transition"
+                            [class]="confirmPin() === p.id ? 'border-[#ff8a9a] bg-[#ff8a9a]/15 text-[#ffd0d6]' : 'border-[#d4a437]/40 text-[#f6e4ad] hover:bg-[#d4a437]/10'">
+                      {{ confirmPin() === p.id ? 'sicuro? clicca di nuovo' : (withPin().has(p.id) ? 'nuovo PIN' : 'crea PIN') }}
+                    </button>
+                  </span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="px-3 py-6 text-center text-sm text-[#e7a3ad]">Nessuna persona trovata</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <app-light-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+</div>

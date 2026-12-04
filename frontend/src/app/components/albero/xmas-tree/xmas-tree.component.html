@@ -1,0 +1,105 @@
+<svg viewBox="0 0 400 530" role="img" aria-label="Albero di Natale: ogni pallina è una luce dell'albero vero"
+     class="block h-full w-full overflow-visible">
+  <defs>
+    <radialGradient id="xt-halo">
+      <stop offset="0" stop-color="#f0d283" stop-opacity=".6" />
+      <stop offset="1" stop-color="#f0d283" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="xt-shine" cx=".35" cy=".3" r=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85" />
+      <stop offset=".35" stop-color="#fff" stop-opacity=".12" />
+      <stop offset="1" stop-color="#000" stop-opacity=".35" />
+    </radialGradient>
+    <linearGradient id="xt-scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe0a8" stop-opacity="0" />
+      <stop offset=".85" stop-color="#7fe0a8" stop-opacity=".22" />
+      <stop offset="1" stop-color="#f0d283" stop-opacity=".7" />
+    </linearGradient>
+    <linearGradient id="xt-chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a050d" />
+      <stop offset="1" stop-color="#5c0f1e" />
+    </linearGradient>
+    <clipPath id="xt-shape"><polygon [attr.points]="silhouette" /></clipPath>
+    <path id="xt-left" d="M-14,452 L193,26" />
+    <path id="xt-right" d="M207,26 L414,452" />
+    <filter id="xt-glow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="xt-bloom" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="6" />
+    </filter>
+  </defs>
+
+  <!-- sagoma tratteggiata e scansione -->
+  <polygon [attr.points]="silhouette" fill="#0f3d2b" fill-opacity=".35" stroke="#449570" stroke-opacity=".45"
+           stroke-width="1" stroke-dasharray="2 5" />
+  <g clip-path="url(#xt-shape)">
+    @for (y of gridLines; track y) {
+      <line x1="0" [attr.y1]="y" x2="400" [attr.y2]="y" stroke="#449570" stroke-opacity=".12" />
+    }
+    <rect x="0" y="-60" width="400" height="60" fill="url(#xt-scan)" class="scan motion-reduce:hidden" />
+  </g>
+  <text font-family="var(--font-mono)" font-size="7.5" fill="#74b593" opacity=".45" letter-spacing="1.2">
+    <textPath href="#xt-left" startOffset="8%">{{ binary }}</textPath>
+  </text>
+  <text font-family="var(--font-mono)" font-size="7.5" fill="#74b593" opacity=".45" letter-spacing="1.2">
+    <textPath href="#xt-right" startOffset="8%">{{ binary }}</textPath>
+  </text>
+
+  <!-- piste -->
+  @for (e of edges; track $index) {
+    <path [attr.d]="e.d" fill="none" stroke="#74b593" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round" />
+    <circle [attr.cx]="e.via.x" [attr.cy]="e.via.y" r="2" fill="#051a12" stroke="#74b593" stroke-width="1" />
+  }
+  <!-- pacchetti di dati che scendono dalla radice alle foglie -->
+  @for (e of edges; track $index) {
+    <path [attr.d]="e.d" fill="none" stroke="#f0d283" stroke-width="2.6" stroke-linecap="round"
+          pathLength="100" stroke-dasharray="10 200" filter="url(#xt-glow)"
+          class="packet motion-reduce:hidden" [style.animation-delay]="e.delay" />
+  }
+
+  <!-- tronco: bus a 3 linee verso il chip -->
+  @for (dx of [-10, 0, 10]; track dx) {
+    <line [attr.x1]="200 + dx" y1="452" [attr.x2]="200 + dx" y2="476" stroke="#e6bd57" stroke-width="1.6" opacity=".8" />
+  }
+  <g>
+    @for (i of pins; track i) {
+      <rect [attr.x]="152 + i * 14" y="472" width="6" height="5" fill="#e6bd57" />
+      <rect [attr.x]="152 + i * 14" y="509" width="6" height="5" fill="#e6bd57" />
+    }
+    <rect x="142" y="476" width="116" height="34" rx="4" fill="url(#xt-chip)" stroke="#e6bd57" stroke-width="1.4" />
+    <circle cx="151" cy="485" r="2.2" fill="#e6bd57" />
+    <text x="200" y="497" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700"
+          fill="#f0d283" letter-spacing="2">XMAS·{{ yy }}</text>
+  </g>
+
+  <!-- palline = luci reali -->
+  @for (b of baubles(); track b.index) {
+    <g class="bauble" [class.is-fx]="fxActive() && b.person?.on" [class.is-dim]="b.dim" [style.animation-delay]="b.index * -0.12 + 's'"
+       role="button" [attr.tabindex]="b.person && !b.dim ? 0 : -1"
+       [attr.aria-label]="b.person ? b.person.name + (b.person.on ? ', accesa' : ', spenta') : null"
+       (click)="toggle(b.person)" (keydown.enter)="toggle(b.person)" (keydown.space)="$event.preventDefault(); toggle(b.person)">
+      <title>{{ b.person ? '#' + b.person.led + ' · ' + b.person.name + (b.person.on ? ' · accesa' : ' · spenta') : 'nessuna luce' }}</title>
+      @if (b.person?.on) {
+        <circle [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="r + 6" [attr.fill]="b.person!.color" opacity=".55" filter="url(#xt-bloom)" />
+      }
+      <rect [attr.x]="b.x - 3.5" [attr.y]="b.y - r - 4.5" width="7" height="5.5" rx="1.2" fill="#d4a437" />
+      <circle [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="r"
+              [attr.fill]="b.person?.on ? b.person!.color : '#1d4232'"
+              [attr.stroke]="b.person?.on ? '#fbf3d9' : '#e6bd57'" [attr.stroke-opacity]="b.person?.on ? 0.7 : 0.65"
+              stroke-width="1.2" />
+      <circle [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="r" fill="url(#xt-shine)" pointer-events="none" />
+    </g>
+  }
+
+  <!-- radice: stella con orbita -->
+  <circle [attr.cx]="root.x" [attr.cy]="root.y" r="62" fill="url(#xt-halo)" class="animate-pulse motion-reduce:animate-none" />
+  <g class="origin-center transform-fill animate-[spin_18s_linear_infinite] motion-reduce:animate-none">
+    <circle [attr.cx]="root.x" [attr.cy]="root.y" r="36" fill="none" stroke="#f0d283" stroke-width="1" stroke-dasharray="3 6" opacity=".7" />
+    <circle [attr.cx]="root.x + 36" [attr.cy]="root.y" r="2.5" fill="#fff3c4" />
+  </g>
+  <polygon [attr.points]="star" fill="#f0d283" fill-opacity=".18" stroke="#f0d283" stroke-width="2"
+           stroke-linejoin="round" filter="url(#xt-glow)" />
+  <polygon [attr.points]="innerStar" fill="#fff3c4" />
+</svg>

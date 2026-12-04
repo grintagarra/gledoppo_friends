@@ -1,0 +1,15 @@
+/* elica del berretto IT: gira (vista di lato) */
+.prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prop .5s linear infinite;
+}
+
+@keyframes prop {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prop { animation: none; }
+}

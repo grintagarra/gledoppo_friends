@@ -1,18 +1,19 @@
-# 🎄 Albero di Natale aziendale – 50 luci, 50 persone
+# 🎄 Albero di Natale IPM – 50 luci, una per persona
 
-Ogni luce dell'albero rappresenta una persona della società. Da una pagina web si
-accende/spegne la luce di ciascuno, si sceglie il colore e si rinomina.
+Ogni luce dell'albero (striscia WLED su centralina Gledopto) rappresenta una persona della società,
+raggruppata per reparto. La home mostra l'insegna «IPM» con una lampadina per persona; ogni reparto ha
+la sua pagina, aperta da un **QR code** e protetta da un **PIN personale**.
 
 ```
- Browser (Angular) ──HTTP/WebSocket──► Backend Node ──MQTT──► Mosquitto ◄──MQTT── Gledopto (WLED)
-        :8080                              :3000                  :1883
+ Browser (Angular) ──HTTP/WebSocket──► Backend Node ──HTTP──► Gledopto (WLED) 172.16.12.80
+        :8080                              :3000      └─MQTT─► Mosquitto :1883 (alternativa)
 ```
 
-| Servizio  | Tecnologia                 | Ruolo                                                    |
-|-----------|----------------------------|----------------------------------------------------------|
-| frontend  | Angular 20 + nginx         | UI con albero cliccabile e lista persone                 |
-| backend   | Node 22, Express, ws, mqtt | API REST, stato persistente, invio comandi all'albero    |
-| mosquitto | Eclipse Mosquitto 2        | Broker MQTT a cui si collega la centralina               |
+| Servizio  | Tecnologia                 | Ruolo                                                       |
+|-----------|----------------------------|-------------------------------------------------------------|
+| frontend  | Angular 20 + nginx         | Home IPM, pagine dei reparti, finestra del PIN, pannello luci |
+| backend   | Node 22, Express, ws       | API REST, PIN e permessi, stato persistente, comandi a WLED |
+| mosquitto | Eclipse Mosquitto 2        | Broker MQTT, usato solo se `WLED_HTTP` è vuoto              |
 
 ## Avvio
 
@@ -20,87 +21,389 @@ accende/spegne la luce di ciascuno, si sceglie il colore e si rinomina.
 docker compose up -d --build
 ```
 
-Apri `http://<ip-del-server>:8080`.
+Apri `http://<ip-del-server>:8080`. Il backend non è esposto: nginx inoltra `/api` e `/ws`.
 
-## Collegamento diretto via HTTP (senza Mosquitto)
+## Pagine
 
-Se `WLED_HTTP` è impostato (es. `http://172.16.12.80`) il backend comanda il Gledopto con
-`POST /json/state` dell'API JSON di WLED e MQTT non serve. In sviluppo basta il file `backend/.env`:
+| Indirizzo | Cosa c'è | Chi |
+|-----------|----------|-----|
+| `/` | Home: insegna IPM, trenino degli auguri, slitta dei regali, festone dei reparti; in basso a sinistra il Grinch con la lista «Chi offre cosa» | tutti (solo da guardare) |
+| `/admin` | Amministrazione: tutte le luci, effetti, persone, PIN (`/regia` porta qui) | solo Jessica, Giuseppe B., Macwell, Victor (gli altri vanno al PIN o al proprio reparto) |
+| `/accesso` | Finestra del PIN (tastierino): dal PIN si apre il reparto della persona | tutti |
+| `/it` `/mkt-qa` `/area-tecnica` `/gare` `/amministrazione` `/owner` | Pagina del reparto, aperta dal QR code o dal menu dei reparti | **tutti la guardano**; cambiare le luci: la propria con il PIN, tutte gli amministratori |
 
+I vecchi indirizzi `/template/...` portano alla home (`/template/4/it` → `/it`).
+
+### Chi offre cosa? (home e pagine reparto)
+
+Ogni reparto ha la sua ruota nella propria pagina:
+
+| Reparto | Domanda |
+|---------|---------|
+| IT | Chi offre gli gnocchi? |
+| MKT-QA | Chi offre il caffè? |
+| Area Tecnica | Chi offre il panettone? |
+| Gare | Chi offre l’aperitivo? |
+| Amministrazione | Chi offre la colazione? |
+| Owner | Chi offre la cena? |
+
+La ruota la gira chi è del reparto (con il suo PIN) o un amministratore. **Il vincitore lo estrae il server**
+(uguale per tutti, salvato in `/app/data/offerte.json`); la ruota scorre tra i nomi e si ferma su di lui, e la sua
+scheda prende la corona. Rigirando si sostituisce il vincitore e il contatore dei giri sale («qualcuno ci ha
+riprovato 👀»).
+
+Nella home, di lato e non invadente, c'è **il Grinch con la lista**: sbuca dal bordo in basso a sinistra, con il
+cappello di Babbo Natale e una pergamena in mano (il numero rosso dice quanti verdetti ci sono); quando arriva un
+nuovo nome salta e dice «Eh eh… nuovo nome!». Al clic si srotola di lato **«La lista del Grinch»**: la classifica
+«chi offre cosa · la classifica che nessuno vuole scalare», una riga per reparto con il disegno (gnocchi, caffè,
+panettone, spritz, cornetto, cena): «*Nome* offre *cosa*», sotto reparto, ora e giri, e la battuta del reparto per
+intero (niente testo tagliato: va a capo, e se la lista è lunga si scorre); in cima chi è stato estratto per primo,
+in fondo i reparti ancora salvi («Il caffè: nessuno, per ora · MKT-QA si salva»). Si chiude con ✕, Esc o cliccando fuori. Componenti: `layout/grinch-lista/` e `layout/tabellone/`. Domanda, disegno e battute sono nel campo
+`offerta` di `dipartimenti/<slug>/<slug>.reparto.ts`; i disegni in `shared/offerta-icon/`. Gli amministratori
+azzerano i vincitori da `/admin`.
+
+### Il trenino degli auguri (home)
+
+Un **solo treno** con tutti gli auguri in fila, in ordine di arrivo: ogni vagone (incartato da regalo) mostra il suo
+numero nella fila («n° 12»), l'autore e il testo; il più recente ha «NUOVO!». Passando il mouse sopra il treno si ferma.
+
+Sopra il treno, **le 4 tappe del viaggio** di un augurio, spiegate a parole semplici (il termine tecnico è piccolo, sotto):
+
+| Tappa | Cosa succede | Nei sistemi veri |
+|-------|--------------|------------------|
+| 1 ✍️ Scrivi | scrivi l'augurio e premi «Fallo partire» | producer |
+| 2 🐇 Smistamento | l'ufficio postale del Polo Nord lo riceve e lo smista | RabbitMQ · exchange |
+| 3 🚂 In fila | sale sul treno, in fondo alla fila, con il suo numero | Kafka · topic e offset |
+| 4 🦌 Consegna | le renne lo leggono e confermano ✓ | consumer · ack |
+
+Quando arriva un augurio nuovo (da chiunque, via WebSocket) il suo vagone **cade subito dall'alto e si schianta sul
+treno, al centro della parte visibile**: «💥 CRASH!», schizzi di neve e scintille, il treno sobbalza; il vagone resta
+parcheggiato lì, in evidenza con «NUOVO!», per circa 7 secondi, poi sparisce e resta il suo vagone nella fila.
+Intanto le tappe si accendono una dopo l'altra, un pacchetto 🎁
+con il nome dell'autore passa da una tappa all'altra e una riga racconta cosa succede: «Bruno ha scritto un augurio →
+smistato dall'ufficio postale del Polo Nord → è salito sul treno: è il n° 21 della fila → consegnato dalle renne ✓».
+«Come funziona?» apre una spiegazione in tre righe di RabbitMQ (ufficio postale), Kafka (il treno: si sale sempre in
+fondo, ognuno ha il suo numero, niente si perde) e consumer/ack (le renne). È una rappresentazione: i messaggi li salva
+il backend (`messages.json`), non c'è un vero RabbitMQ/Kafka. Componente: `components/layout/trenino/`.
+
+### La slitta di IPM (home)
+
+Quando la scena entra nello schermo parte l'animazione: la slitta arriva da sinistra trainata da due renne al
+galoppo (Rudolph in testa, naso rosso), con Babbo Natale che ride e agita un **Aircare 2R**, e si schianta contro
+**il palazzo di IPM** (3 piani, insegna sul tetto). «CRASH!»: il palazzo trema e si crepa, volano mattoni e neve, la
+slitta rimbalza e finisce nella neve con le stelline che girano sopra la testa di Babbo Natale. Dal punto dello
+schianto escono **32 regali, uno per ogni persona** (luci di scorta escluse), con la carta del colore del reparto e
+sotto «Nome - numero del LED» (es. «Victor - 10», sempre intero, va a capo se serve), **10 per riga** sotto la
+scena (4 da telefono, 6 su tablet): volano in arco e cadono al loro posto, poi dondolano e luccicano;
+al passaggio del mouse saltellano, al clic il coperchio vola via tra i coriandoli. «Rifai lo schianto 🔁» la fa
+ripartire. Chi ha chiesto meno animazioni vede subito la scena finale.
+Per non avere scatti la slitta è un livello a parte, mosso solo con `transform` (unità `cqw`, quindi si adatta
+alla larghezza della scena), e i regali sono già nella pagina, nascosti: allo schianto partono e basta. Babbo Natale
+tiene l'Aircare 2R in mano per tutta l'animazione, anche dopo la botta. Ogni regalo apre la scheda della persona con i testi della
+pagina del suo reparto: classe, descrizione, superpotere e kryptonite (← → per scorrere, Esc per chiudere).
+È per tutti, senza PIN, e non comanda le luci. Componente: `components/layout/slitta/`.
+
+### Pagina di un reparto
+
+Insegna luminosa con il nome del reparto (una lampadina per persona; da spenta compare il Grinch),
+la ruota «Chi offre…?» (vedi sopra) e le schede del cast, in righe **centrate** (i reparti con 2-3 persone stanno
+al centro, e anche l'ultima riga dei reparti grandi). In alto il menu dei reparti. Ognuno comanda **solo la propria luce**: la sua lampadina dell'insegna (anello verde tratteggiato)
+e la sua scheda (accendi/spegni, colore); le altre sono da guardare (🔒). Agli amministratori la pagina mostra
+anche la **regia luci** (Tutti in scena, Colori IPM, Natale, Onda, Sipario, ↺ Colori originali) e il riavvio del
+reparto, e tutte le luci sono comandabili.
+
+Le pagine dei reparti sono **aperte a tutti** (anche senza PIN, e da qualunque reparto): si vedono insegna, cast,
+luci e vincitore di «Chi offre…?», ma non si tocca nulla. Una riga sotto l'insegna dice chi sei:
+- senza PIN: «👀 Stai guardando: per accendere la tua luce entra con il PIN 🔑»;
+- con il PIN di un altro reparto: nessuna riga (si guarda e basta);
+- nel proprio reparto: «Tocca la tua lampadina…».
+Il pulsante «Gira 🎲» c'è solo per chi è del reparto (e per gli amministratori). Uscendo («esci») si resta sulla
+pagina in sola lettura. I permessi li controlla anche il backend (cambiare una luce o girare la ruota senza PIN → 401).
+
+### Admin (`/admin`)
+
+Solo per gli amministratori (senza accesso chiede il PIN; un'altra persona viene portata al suo reparto):
+- accendi/spegni tutte, luminosità, effetto attivo (con «Colori fissi» per tornare alle luci singole) e il pannello
+  «Luci & effetti»; stato del Gledopto e link a WLED;
+- caselle di tutti i reparti, aperti, e i vincitori di «Chi offre cosa?» con «Azzera vincitori»;
+- **Trenino degli auguri**: quanti messaggi ci sono e «Azzera messaggi» (doppio clic di conferma): il treno si svuota
+  subito per tutti; i messaggi tolti restano in `/app/data/messages.json.bak` (solo l'ultimo azzeramento);
+- tabella di **tutte le persone/luci** (ricerca e filtro per reparto): nome, reparto, colore, accesa/spenta e
+  **PIN** (chi ce l'ha; «nuovo PIN» / «crea PIN», con conferma: il nuovo PIN è mostrato una volta sola e quello
+  vecchio smette di valere).
+
+Nella home gli amministratori hanno la barra dei comandi con il pulsante **Admin**, tutta su una riga (insegna, Luci & effetti, Admin, luminosità, accese, Gledopto ↗); su schermi stretti scorre di lato invece di andare a capo. Componente: `components/admin/`.
+
+Testi e schede di ogni reparto sono in `frontend/src/app/components/dipartimenti/<slug>/<slug>.reparto.ts`;
+la grafica è comune (`dipartimenti/reparto/`). Le lettere dell'insegna disponibili sono in `reparto/insegna.ts`.
+
+## Accesso con PIN
+
+Ogni persona (escluse le luci di scorta) ha un **PIN personale di 6 cifre**, unico: dal PIN il backend sa
+chi è e di che reparto.
+
+- **Persona del reparto**: dopo il PIN si apre la pagina del **suo** reparto, qualunque QR abbia inquadrato.
+  Può accendere, spegnere e colorare **solo la propria luce** (anche dalla home); regia luci e riavvio del
+  reparto non ci sono; gli altri reparti si possono guardare ma non toccare.
+- **Amministratori** (`ADMINS` in `backend/src/auth.js`: Jessica, Giuseppe B., Macwell, Victor): fanno tutto.
+  Pagina `/admin`, tutte le luci, tutti i reparti (dal QR vanno al reparto del QR), regia luci, pannello
+  «Luci & effetti», barra dei comandi in home, gestione dei PIN.
+- **Uscire (logout)**: nella home, in alto a destra, c'è sempre il riquadro dell'utente: iniziale, nome, reparto,
+  il link «Il mio reparto» (o «Admin» per chi gestisce le luci) ed **Esci**, che chiude la sessione su quel
+  dispositivo. Senza accesso lo stesso riquadro mostra «🔑 Entra con il PIN». Si esce anche da «esci» nelle pagine
+  dei reparti e nell'area admin. Componente: `components/shared/account-chip/`.
+- **Senza PIN**: home, trenino e pagine di tutti i reparti si vedono, ma niente si può toccare; `/admin` resta chiusa.
+- **Filtro parolacce → Grinch**: se un augurio contiene anche una sola parolaccia, chi l'ha scritto **è un Grinch**:
+  tutto il messaggio viene coperto di `#` (restano solo gli spazi: «tubale pezzo di merda» → «###### ##### ## #####»)
+  e il suo vagone diventa **molto Grinch**: verde peloso con il pelo arruffato sul tetto, la faccia del Grinch che
+  sbuca dal lato e ghigna, «🚨 ALLARME GRINCH» lampeggiante, «*Nome* è un Grinch!» e una **sirena d'allarme** sul
+  tetto (cupola rossa che lampeggia e fascio di luce che gira); il vagone lampeggia rosso/verde. Quando si schianta
+  sul treno compare «🚨 ALLARME GRINCH! 🚨», tutto il treno lampeggia di rosso e la riga del viaggio dice «… è un Grinch!». Chi scrive vede «Sei stato un Grinch!».
+  Riconosce volgarità, insulti/discriminazioni, bestemmie (anche staccate: «porco-dio») e qualche parola inglese,
+  anche con lettere ripetute, maiuscole, accenti e numeri/simboli al posto delle lettere («m3rd@», «c4zz0»). Lo fa il
+  backend (`backend/src/profanity.js`: `grinchify`, lista `WORDS` da ampliare), campo `grinch: true` nel messaggio:
+  i nuovi si salvano già coperti, quelli scritti prima vengono coperti quando si mostrano (nel file restano com'erano).
+  Test: `backend/test/profanity.test.js` (anche parole che NON vanno coperte: negroni, culla, figata…).
+- **Trenino degli auguri**: per scrivere serve il PIN; il nome non si digita più, lo mette il backend
+  dalla sessione, così nessuno può firmarsi con il nome di un altro. Senza accesso, al posto del modulo c'è
+  «entra con il tuo PIN» (`/accesso?r=home`, che dopo il PIN riporta alla home).
+
+L'accesso resta valido 30 giorni sul browser (o fino a «esci»). Dopo 5 PIN sbagliati dallo stesso indirizzo
+il login si blocca per 5 minuti. I permessi sono controllati dal backend, non solo dall'interfaccia.
+
+I PIN non sono salvati in chiaro: il backend tiene solo un'impronta in `/app/data/pin.json` (volume
+`backend-data`). L'elenco leggibile è in **`qr/pin-persone.csv`** (escluso da git: conservarlo).
+
+```bash
+docker compose exec backend node src/pin.js --tutti              # PIN casuale a chi non ce l'ha (es. persone nuove)
+docker compose exec backend node src/pin.js "Antonio"            # nuovo PIN casuale
+docker compose exec backend node src/pin.js "Antonio" 123456     # PIN scelto
 ```
-WLED_HTTP=http://172.16.12.80
+
+Il comando stampa `nome;reparto;pin`. Vale subito; il PIN vecchio e le sessioni aperte con quello decadono.
+
+## QR code dei reparti
+
+```bash
+cd backend && npm run qr -- http://172.16.12.112:8080
 ```
 
-In questa modalità la UI legge dalla centralina anche l'elenco di effetti e palette (`GET /api/effects`).
+Ogni QR apre `http://<server>/<slug>`, che chiede il PIN. Il comando scrive in `qr/`:
 
-## Configurare il Gledopto (firmware WLED)
+| File | Cosa |
+|------|------|
+| **`qr-cartellini.pdf`** | 1 foglio A4 con i 6 cartellini (10,5 × 9,9 cm), da ritagliare lungo il tratteggio |
+| **`qr-poster-a4.pdf`** | 6 fogli A4, un reparto per foglio con QR grande (13,5 cm), da appendere |
+| **`qr-palline.pdf`** | 1 foglio A4 di dischi Ø 30 mm per le palline di Natale (3 × 3 cm): una riga per reparto, 6 dischi a riga; QR 18 mm con «Buon Natale da IPM» e il nome del reparto |
+| `qr-cartellini.html`, `qr-poster-a4.html`, `qr-palline.html` | sorgenti dei PDF |
+| `<slug>.png`, `<slug>.svg` | i singoli QR, per usarli altrove |
 
-1. Collega la centralina al Wi-Fi e apri la sua pagina web.
-2. **Config → LED Preferences**: lunghezza striscia = **50** (o il numero reale di LED).
-3. **Config → Sync Interfaces → MQTT**:
-   - Enable MQTT: ✅
-   - Broker: **IP del PC/server dove gira Docker** (non `localhost`)
-   - Port: `1883`
-   - Device Topic: **`wled/albero`** (deve coincidere con `WLED_TOPIC` in `docker-compose.yml`)
-4. Salva e riavvia. Nella UI il badge **Albero** diventa verde quando arriva `online`.
+I PDF sono creati con Chrome/Chromium (`CHROME=/percorso` per sceglierlo); senza, si stampano gli `.html` dal
+browser. **Stampa al 100% (dimensione reale, non "adatta alla pagina")**, A4.
+
+> I QR contengono l'indirizzo del server: se cambia l'IP del PC (oggi `172.16.12.112`) vanno rigenerati e
+> ristampati. Meglio dare al server un IP fisso o un nome.
+
+## Collegamento al Gledopto (WLED)
+
+In `docker-compose.yml` `WLED_HTTP=http://172.16.12.80`: il backend comanda la centralina con
+`POST /json/state` dell'API JSON di WLED (MQTT non serve) e ogni 5 s controlla che risponda. In sviluppo basta
+`backend/.env` con la stessa variabile. L'interfaccia mostra lo stato (pallino verde/rosso) e, agli
+amministratori, il link **Gledopto ↗** al pannello web di WLED; l'indirizzo arriva dal backend.
+
+> Il pannello web di WLED è aperto a chiunque sia sulla rete dell'ufficio: per chiuderlo impostare un PIN su
+> WLED (Config → Security & Updates).
 
 ### Come vengono comandate le luci
 
-Il backend pubblica su `wled/albero/api` un JSON dell'API WLED, per esempio:
+- **Colori fissi** (effetto 0): ogni persona è un LED.
+  `{"on":true,"bri":128,"seg":{"id":0,"fx":0,"i":[0,"FF3B30",1,"000000",…]}}` – accesa = suo colore, spenta = nero.
+- **Effetto attivo** (fx > 0): WLED anima **tutta la striscia** con i primi 3 colori delle persone accese,
+  quindi accendere una sola luce accende tutto l'albero. Per tornare alle luci singole: pannello luci →
+  Effetti → «colori fissi».
 
-```json
-{ "on": true, "bri": 128, "seg": { "id": 0, "i": [0, "FF3B30", 1, "000000", 2, "34C759"] } }
-```
+Gli aggiornamenti ravvicinati sono accorpati (80 ms).
 
-`i` è la lista `[indice LED, colore, ...]`: persona accesa = suo colore, spenta = nero.
-Gli aggiornamenti ravvicinati vengono accorpati (80 ms) per non intasare la centralina.
+### Alternativa MQTT
 
-Test manuale senza UI:
+Con `WLED_HTTP` vuoto il backend pubblica lo stesso JSON su `wled/albero/api` tramite Mosquitto. Sul Gledopto:
+Config → Sync Interfaces → MQTT, broker = IP del server Docker, porta `1883`, Device Topic `wled/albero`
+(= `WLED_TOPIC`). Test: `docker exec albero-mosquitto mosquitto_pub -t wled/albero/api -m '{"on":true,"seg":{"i":[0,"FF0000"]}}'`.
 
-```bash
-docker exec albero-mosquitto mosquitto_pub -t wled/albero/api -m '{"on":true,"bri":200,"seg":{"i":[0,"FF0000"]}}'
-```
+## Persone e reparti
 
-## Persone, reparti e avatar
-
-L'elenco è in `backend/scripts/persone.json`: nome, reparto, descrizione e avatar natalizio
-(personaggio `elfo · renna · pupazzo · omino · pinguino · orso · babbo · stella` + accessorio
-`occhiali · cuffie · casco · corona · sciarpa`). La persona *n* dell'elenco va sul LED *n*; le luci
-rimanenti diventano "Stelline" degli owner. Con il backend acceso:
+L'elenco è in `backend/scripts/persone.json` (nome, reparto, descrizione, avatar). La persona *n* va sul LED *n*;
+le luci rimanenti sono **luci di scorta** (reparto `scorta`, senza pagina né PIN). Con il backend acceso:
 
 ```bash
 cd backend && npm run import
+docker compose exec backend node src/pin.js --tutti   # PIN per le persone nuove
 ```
+
+**Testi delle schede (il lavoro di ognuno)**: la scheda di una persona prende i testi da due posti.
+- **Classe, superpotere e kryptonite**: `profili` nel file del reparto, es.
+  `frontend/src/app/components/dipartimenti/it/it.reparto.ts` (chi non c'è usa `profiloBase`). Serve ricostruire il frontend.
+- **Citazione (descrizione)**: campo `desc` della persona: nei dati veri (`/app/data/state.json`, oppure `PATCH
+  /api/people/:id` da admin) e in `persone.json` per le reimportazioni.
+Tono: il lavoro vero raccontato al Polo Nord. Il **superpotere non ripete la citazione**: aggiunge una trovata
+nuova. Citazione di circa 85-90 caratteri = 3 righe sulla scheda (al computer), così le schede restano simili in altezza. Esempio, Claudia (gas fluorurati a effetto serra): «Sentinella degli
+F-gas», superpotere «Fiuta una perdita di refrigerante prima che la renna starnutisca», kryptonite «I condizionatori
+senza registro (e il GWP alle stelle)». Modificando `state.json` a mano, a backend fermo (vedi `avatar-genere.js`)
+e con una copia prima (`state.json.bak-claudia`, poi `state.json.bak-schede`, rifatta a ogni modifica).
+Schede già aggiornate con il lavoro vero: Claudia (F-gas), Daniele C. (PLC Schneider), Macwell (slitta in IFC con i
+sensori), Jessica (Tailwind come il martello di Thor), Francesca S. (COO: non le scappa nulla).
+
+**Cappellino del reparto**: ogni persona porta il cappellino del proprio reparto (lo decide il reparto, non serve
+impostarlo; occhiali e sciarpa restano accessori personali):
+
+| Reparto | Cappellino |
+|---------|------------|
+| Area Tecnica | casco giallo da cantiere |
+| Owner | cappello di Babbo Natale con il pompon |
+| IT | berretto da nerd a spicchi con l'elica che gira |
+| Gare | cappellino da corsa con visiera e bandiera a scacchi |
+| Amministrazione | visiera verde da contabile |
+| MKT-QA | basco verde da creativo |
+
+Se una persona cambia reparto, cambia anche il cappellino. Mappa `DEPT_HAT` e disegni in
+`components/shared/dept-hat/` (componente `g[appDeptHat]`, lo usano gli avatar e il menu dei reparti).
+
+**Menu dei reparti a festone** (`components/dipartimenti/reparti-nav/`, in home sotto la slitta, in cima alle pagine
+reparto e in admin): una ghirlanda verde con le lucine che brillano e, appese ai fili, le **palline dell'albero**,
+una per reparto, ognuna con **il cappellino del suo reparto** e una faccina. La faccina è sveglia se nel reparto
+c'è almeno una luce accesa, dorme (con la «z») se sono tutte spente. La prima pallina è **IPM** (con la stella in
+cima, torna alla home). Sotto ogni pallina, un'etichetta con il nome e le luci accese. Passandoci sopra la pallina
+oscilla; quella della pagina aperta dondola sempre, ha l'alone e l'etichetta rossa. Colori delle palline in
+`BAUBLE`. Sul telefono le palline vanno su due file, ognuna con il suo pezzo di ghirlanda.
+
+**Avatar**: le donne hanno l'avatar **donna** (capelli lunghi, frangia, rossetto, orecchini),
+gli uomini l'avatar **uomo** (capelli corti, filo di barba); ognuno tiene il suo
+accessorio (occhiali, casco, corona, sciarpa: le cuffie sono state tolte a tutti). Le luci di scorta restano stelle.
+I due avatar hanno anche **tratti personali** facoltativi nel campo `avatar`: `skin` (`chiara` | `mulatta`), `hair`
+(`castani` | `biondi` | `neri`), `eyes` (`scuri` | `verdi` | `azzurri`), `beard` (`true`: barba folta). Oggi: Victor,
+Macwell e Harold carnagione mulatta; Irene occhi verdi; Silvia, Francesca S., Francesca B., Albert e Lorenzo biondi;
+Antonio con la barba; Davide ed Emanuela con gli occhiali (liste `TRATTI` e `ACCESSORI` nello script qui sotto e in
+`persone.json`). Gli altri personaggi (elfo,
+renna, pupazzo, omino, pinguino, orso, babbo, stella) restano disponibili. Per riassegnarli in base al nome (lista
+`DONNE` in `backend/scripts/avatar-genere.js`; Andrea è considerato maschile), a backend fermo:
+
+```bash
+docker compose stop backend
+docker compose run --rm --no-deps -T -v "$PWD/backend/scripts:/app/scripts:ro" backend node scripts/avatar-genere.js
+docker compose start backend      # copia di prima in /app/data/state.json.bak-avatar
+```
+
+Reparti: `it`, `mkt-qa`, `area-tecnica`, `gare`, `amministrazione`, `owner` (+ `scorta`), definiti in
+`backend/src/store.js` e `frontend/src/app/core/departments.ts`.
+
+## Dove sono i dati (e come vedere i messaggi)
+
+Tutto sta nel volume Docker `backend-data`, montato nel container in **`/app/data`**:
+
+| File | Contenuto |
+|------|-----------|
+| `state.json` | persone e luci (nome, reparto, LED, colore, avatar…) |
+| `messages.json` | messaggi del trenino degli auguri |
+| `messages.json.bak` | copia fatta dall'ultimo «Azzera messaggi» (se c'è stato) |
+| `offerte.json` | chi offre cosa |
+| `pin.json` | impronte dei PIN (non i PIN in chiaro) |
+| `state.json.bak-avatar` | copia fatta da `scripts/avatar-genere.js` |
+
+Per vedere i messaggi (dalla cartella `albero-luci`):
+
+```bash
+# il file così com'è salvato
+docker compose exec backend cat /app/data/messages.json
+
+# una riga per messaggio: id, ora, autore, testo
+docker compose exec backend node -e 'for (const m of JSON.parse(require("fs").readFileSync("/app/data/messages.json"))) console.log(m.id, m.at.slice(0,16), m.author + ":", m.text)'
+
+# come li vede il sito (messaggi Grinch già coperti di #)
+curl -s localhost:8080/api/messages
+
+# la copia dell'ultimo azzeramento
+docker compose exec backend cat /app/data/messages.json.bak
+
+# una copia sul PC
+docker compose cp backend:/app/data/messages.json ./messages.json
+```
+
+- Si tengono solo gli **ultimi 50** messaggi: al 51° il più vecchio sparisce anche dal file.
+- I messaggi con parolacce scritti **dopo** l'arrivo del filtro sono salvati già tutti `#` con `"grinch": true`
+  (il testo originale non resta da nessuna parte); quelli scritti **prima** del filtro nel file sono ancora in
+  chiaro e il sito li copre solo quando li mostra.
+- I dati restano anche ricostruendo o riavviando i container; si perdono solo con `docker compose down -v`
+  (cancella i volumi).
 
 ## API backend
 
-| Metodo | Percorso                  | Body                                  |
-|--------|---------------------------|---------------------------------------|
-| GET    | `/api/state`              | –                                     |
-| PATCH  | `/api/people/:id`         | `{ name?, color?, on?, led?, dept? }` |
-| POST   | `/api/people/:id/toggle`  | –                                     |
-| POST   | `/api/all`                | `{ on: true \| false, color? }`       |
-| PUT    | `/api/brightness`         | `{ value: 1-255 }`                    |
-| PUT    | `/api/effect`             | `{ fx?, sx?, ix?, pal? }` (0-255, fx 0 = colori per persona) |
-| GET    | `/api/effects`            | – (nomi di effetti e palette)         |
-| WS     | `/ws`                     | riceve `{type:'state'}` / `{type:'device'}` |
+| Metodo | Percorso                  | Body                                   | Chi |
+|--------|---------------------------|----------------------------------------|-----|
+| GET    | `/api/state`              | –                                      | tutti |
+| POST   | `/api/login`              | `{ pin }` → `{ token, id, name, dept, admin, exp }` | tutti |
+| GET    | `/api/me`                 | –                                      | con PIN |
+| PATCH  | `/api/people/:id`         | `{ on?, color? }`                      | con PIN, solo la propria luce (admin: tutte) |
+| PATCH  | `/api/people/:id`         | `{ name?, led?, dept?, desc?, avatar?: { kind, acc, skin?, hair?, eyes?, beard? } }` | admin |
+| POST   | `/api/people/:id/toggle`  | –                                      | con PIN, solo la propria luce (admin: tutte) |
+| POST   | `/api/all`                | `{ on, color? }`                       | admin |
+| PUT    | `/api/brightness`         | `{ value: 1-255 }`                     | admin |
+| PUT    | `/api/effect`             | `{ fx?, sx?, ix?, pal? }` (fx 0 = colori per persona) | admin |
+| GET    | `/api/admin/pins`         | – → id delle persone con PIN           | admin |
+| POST   | `/api/admin/pins/:id`     | – → `{ id, name, pin }` nuovo PIN casuale | admin |
+| GET    | `/api/effects`            | – (nomi di effetti e palette)          | tutti |
+| GET    | `/api/messages`           | messaggi del trenino degli auguri (`grinch: true` = c’era una parolaccia, testo tutto `#`) | tutti |
+| POST   | `/api/messages`           | `{ text }`: l'autore è chi ha fatto l'accesso (un `author` nel body viene ignorato) | con PIN |
+| DELETE | `/api/messages`           | azzera tutti i messaggi (copia in `messages.json.bak`); risponde `{ cleared }` | admin |
+| GET    | `/api/offerte`            | – → `{ <reparto>: { personId, name, at, by, giri } }` | tutti |
+| POST   | `/api/offerte/:dept`      | – → estrae il vincitore del reparto    | con PIN, proprio reparto (admin: tutti) |
+| DELETE | `/api/offerte/:dept?`     | – azzera un reparto o tutti            | admin |
+| WS     | `/ws`                     | riceve `state`, `device`, `messages`, `offerte` | tutti |
 
-Lo stato (nomi, colori, LED) è salvato in `/app/data/state.json` (volume `backend-data`).
-Cambiando il campo `led` di una persona, se quel LED era già di qualcun altro i due vengono scambiati.
+Il token va nell'header `Authorization: Bearer <token>`. Errori: 401 senza PIN valido, 403 senza permesso,
+429 dopo troppi tentativi. Lo stato è in `/app/data/state.json` (volume `backend-data`); cambiando il `led` di
+una persona, se quel LED era di qualcun altro i due vengono scambiati.
+
+## Caratteri
+
+A tema natalizio ma facili da leggere (Google Fonts, caricati in `frontend/src/index.html`, variabili in
+`frontend/src/styles.css`):
+
+| Uso | Carattere | Classe |
+|-----|-----------|--------|
+| titoli in corsivo («Il cast», «Il trenino degli auguri», «Admin») | **Lobster** | `font-script` |
+| nomi, titoli dei reparti, citazioni | **Lora** (anche corsivo) | `font-serif` |
+| testo, pulsanti, etichette | **Nunito** | `font-sans` (predefinito nelle pagine) |
+| numeri e dettagli tecnici del trenino | JetBrains Mono | `font-mono` |
+
+Prima erano Great Vibes e Cormorant Garamond, belli ma faticosi da leggere.
+
+## Struttura del frontend
+
+```
+frontend/src/app/
+  core/                 servizi (lights, auth), guardia (admin), modelli, reparti, geometria
+  components/
+    admin/              pagina /admin
+    layout/             home-ipm (home), grinch-lista + tabellone (chi offre cosa), slitta (regali), trenino (auguri: RabbitMQ + Kafka), accesso (PIN), home (vecchio template "Circuito", senza route), xmas-backdrop
+    albero/             light-settings (pannello luci), xmas-tree, tree-control, grinch
+    dipartimenti/       reparto/ (pagina comune), reparti-nav/ (menu), <slug>/<slug>.reparto.ts (testi)
+    shared/             avatar, dept-hat (cappellini dei reparti), grinch-face, offerta-icon (gnocchi, caffè, panettone…)
+```
+
+Componenti con file `.ts` / `.html` / `.scss` separati; stili con Tailwind v4. Le pagine (home, reparti, admin) usano
+tutta la larghezza dello schermo; solo i disegni (insegna, slitta) restano centrati con una larghezza massima.
 
 ## Sviluppo in locale
 
 ```bash
-docker compose up -d mosquitto
-cd backend  && npm install && npm run dev     # :3000
+cd backend  && npm install && npm run dev     # :3000 (legge backend/.env)
 cd frontend && npm install && npm start       # :4200 (proxy verso :3000)
-cd backend  && npm test                       # test del payload WLED
+cd backend  && npm test                       # test di payload WLED, PIN e «Chi offre…?»
 ```
 
 ## Prossimi passi possibili
 
-- Import dei 50 nominativi da CSV / elenco aziendale
-- Login (admin vs. ognuno accende solo la propria luce)
-- Effetti: "onda", "arcobaleno", accensione a sorpresa all'ora dell'aperitivo
+- Effetti che rispettano le luci spente (un segmento WLED per gruppo di luci accese)
+- Considerare la centralina offline solo dopo più controlli falliti (oggi il Wi-Fi la fa "sparire" per pochi secondi)
 - Programmazione orari (accensione 8:30, spegnimento 19:00)
-- Autenticazione su Mosquitto (`password_file`)
+- Autenticazione su Mosquitto (`password_file`) se si usa MQTT

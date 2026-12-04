@@ -1,0 +1,31 @@
+<section class="w-full" aria-label="Chi offre cosa">
+  <ol class="divide-y divide-[#d4a437]/10 rounded-xl border border-[#d4a437]/20 bg-[#1c0a10]/60 text-sm backdrop-blur">
+    @for (r of righe(); track r.slug; let i = $index) {
+      <li class="flex items-start gap-3 px-3 py-2.5" [class.opacity-60]="!r.winner">
+        <span class="mt-1.5 w-4 shrink-0 text-right text-xs tabular-nums text-[#e7a3ad]/60">{{ r.winner ? i + 1 : '–' }}</span>
+        <app-offerta-icon [kind]="r.icona" class="size-7 shrink-0" />
+        @if (r.winner; as w) {
+          @if (w.person) {
+            <app-avatar [avatar]="w.person.avatar" [color]="w.person.color" [dept]="w.person.dept" class="mt-0.5 size-6 shrink-0 rounded-full" />
+          }
+          <!-- tutto leggibile: niente testo tagliato, va a capo -->
+          <span class="min-w-0 flex-1 text-[#f6e4ad]">
+            <span class="block"><b class="font-semibold text-[#f0d283]">{{ w.name }}</b> offre <b class="font-semibold">{{ r.cosa }}</b></span>
+            <span class="block text-[11px] text-[#e7a3ad]/75">{{ r.name }} · {{ when(w.at) }}@if (w.giri > 1) { · {{ w.giri }} giri 👀 }</span>
+            @if (r.battuta) {
+              <span class="mt-0.5 block text-xs italic text-[#e7a3ad]/90">«{{ r.battuta }}»</span>
+            }
+          </span>
+        } @else {
+          <span class="min-w-0 flex-1 text-[#e7a3ad]">
+            <span class="block"><b class="font-semibold">{{ r.Cosa }}</b>: <i>nessuno, per ora</i></span>
+            <span class="block text-[11px] text-[#e7a3ad]/70">{{ r.name }} si salva</span>
+          </span>
+        }
+      </li>
+    }
+  </ol>
+  @if (!estratti()) {
+    <p class="mt-1.5 px-1 text-[11px] italic text-[#e7a3ad]/60">Tutti salvi, finché qualcuno non gira la ruota nella pagina del proprio reparto.</p>
+  }
+</section>

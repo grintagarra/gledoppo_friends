@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.ipm {
+  background: radial-gradient(ellipse at 50% 0%, #2c0d16 0%, #160609 55%, #0b0305 100%);
+  font-family: var(--font-sans);
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgb(212 164 55 / 0.3);
+  background: rgb(28 10 16 / 0.8);
+  padding: 0.9rem 1rem;
+}
+
+.label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #e7a3ad;
+}
+
+.btn,
+.btn-gold {
+  border-radius: 9999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: transform 0.15s, background 0.15s;
+
+  &:active { transform: scale(0.96); }
+  &:disabled { opacity: 0.4; }
+}
+
+.btn {
+  border: 1px solid rgb(212 164 55 / 0.5);
+  color: #f6e4ad;
+
+  &:hover:not(:disabled) { background: rgb(212 164 55 / 0.1); }
+}
+
+.btn-gold {
+  background: linear-gradient(to bottom, #f0d283, #d4a437);
+  color: #2a050d;
+}

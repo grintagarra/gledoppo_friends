@@ -1,0 +1,15 @@
+:host {
+  display: contents;
+}
+
+.bye {
+  animation: pop .3s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-6px) scale(.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bye { animation: none; }
+}

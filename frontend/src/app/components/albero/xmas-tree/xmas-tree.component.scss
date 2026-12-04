@@ -1,0 +1,14 @@
+:host { display: block; }
+.scan { animation: scan 4.5s linear infinite; }
+.packet { stroke-dashoffset: 10; animation: packet 3.6s ease-in infinite; }
+.bauble { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .2s ease-out; outline: none; }
+.bauble:hover, .bauble:focus-visible { transform: scale(1.15); }
+.bauble:active { transform: scale(.92); }
+/* palline di altri reparti quando la pagina ne mette in evidenza uno */
+.is-dim { opacity: .22; pointer-events: none; }
+/* con un effetto WLED attivo le palline accese cambiano colore a onda */
+.is-fx { animation: hue 4s linear infinite; }
+@keyframes scan { from { transform: translateY(40px); } to { transform: translateY(480px); } }
+@keyframes packet { 0% { stroke-dashoffset: 10; } 35%, 100% { stroke-dashoffset: -100; } }
+@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .is-fx { animation: none; } }

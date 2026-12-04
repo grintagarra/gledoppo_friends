@@ -1,0 +1,73 @@
+/* pallina appesa: il filo si allunga a pallina alterne (festone più vivace) */
+.swing {
+  padding-top: var(--len, 0px);
+  transform-origin: 50% 0;
+}
+
+.pallina:hover .swing,
+.pallina:focus-visible .swing {
+  animation: swing 1.1s ease-in-out;
+}
+
+.pallina.is-here .swing {
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 1.8s ease-in-out infinite;
+}
+
+.lucina {
+  animation: twinkle 2s ease-in-out infinite;
+}
+
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star 2.6s ease-in-out infinite;
+}
+
+.zzz {
+  animation: zzz 2.4s ease-in-out infinite;
+}
+
+@keyframes swing {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(9deg); }
+  45% { transform: rotate(-6deg); }
+  70% { transform: rotate(3deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes halo {
+  0%, 100% { opacity: .2; transform: scale(.92); }
+  50% { opacity: .5; transform: scale(1.05); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@keyframes star {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.12) rotate(8deg); }
+}
+
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(3px, -4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing, .halo, .lucina, .star, .zzz,
+  .pallina:hover .swing, .pallina.is-here .swing { animation: none; }
+}

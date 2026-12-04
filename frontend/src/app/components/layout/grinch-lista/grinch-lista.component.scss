@@ -1,0 +1,102 @@
+:host {
+  display: contents;
+}
+
+/* il Grinch sbuca dal bordo e ondeggia */
+.grinch {
+  cursor: pointer;
+  transform: translateX(-18%);
+  transform-origin: 0% 100%;
+  transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
+  animation: peek 4s ease-in-out infinite;
+  outline: none;
+
+  &:hover, &:focus-visible, &.is-open { animation: none; transform: translateX(0) rotate(3deg); }
+  &:focus-visible svg { filter: drop-shadow(0 0 6px #f0d283); }
+  &.news { animation: jump .7s ease-in-out infinite; }
+}
+
+@keyframes peek {
+  0%, 100% { transform: translateX(-18%) rotate(0deg); }
+  50% { transform: translateX(-10%) rotate(4deg); }
+}
+
+@keyframes jump {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  40% { transform: translateX(0) translateY(-14px) rotate(-4deg); }
+}
+
+.head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: smirk 2.6s ease-in-out infinite;
+}
+
+@keyframes smirk {
+  50% { transform: rotate(-5deg); }
+}
+
+.scroll {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: shake-list 2.2s ease-in-out infinite;
+}
+
+@keyframes shake-list {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-6deg); }
+  30% { transform: rotate(4deg); }
+  40% { transform: rotate(-2deg); }
+}
+
+.pompom {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pompom .8s ease-in-out infinite alternate;
+}
+
+@keyframes pompom {
+  to { transform: translate(2px, 3px); }
+}
+
+/* nuvoletta: compare al passaggio del mouse o con un nuovo verdetto */
+.bubble {
+  opacity: 0;
+  transform: translateY(6px) scale(.8);
+  transform-origin: 0% 50%;
+  transition: opacity .2s, transform .2s;
+}
+
+.grinch:hover .bubble,
+.grinch:focus-visible .bubble,
+.grinch.news .bubble {
+  opacity: 1;
+  transform: none;
+}
+
+.badge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.news .badge {
+  animation: badge .7s ease-in-out infinite;
+}
+
+@keyframes badge {
+  50% { transform: scale(1.25); }
+}
+
+/* la lista si srotola dal basso */
+.panel {
+  transform-origin: 10% 100%;
+  animation: unroll .35s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+@keyframes unroll {
+  from { opacity: 0; transform: translateY(20px) scaleY(.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grinch, .grinch.news, .head, .scroll, .pompom, .news .badge, .panel { animation: none; }
+}

@@ -30,8 +30,10 @@
   --color-alpine-900: #0a2e20;
   --color-alpine-950: #051a12;
 
-  --font-script: "Great Vibes", "Brush Script MT", cursive;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  /* caratteri a tema ma facili da leggere: Lobster per i titoli in corsivo, Lora per i nomi, Nunito per il testo */
+  --font-script: "Lobster", "Brush Script MT", cursive;
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --animate-blink: blink 1s steps(1) infinite;
 
@@ -65,7 +67,7 @@
     --muted: #8fa597;
     --accent: var(--color-gold-400);
     --red: #d9443b;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
     color: var(--text);
     background: var(--bg);
   }

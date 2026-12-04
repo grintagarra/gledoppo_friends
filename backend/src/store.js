@@ -6,12 +6,14 @@ const PALETTE = ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#ff9f0a', '#bf5af2
 const HEX = /^#[0-9a-fA-F]{6}$/;
 // fx 0 = "Solid": ogni persona ha il suo colore. sx/ix = velocità/intensità, pal = palette WLED
 const DEFAULT_EFFECT = { fx: 0, sx: 128, ix: 128, pal: 0 };
-// Reparti (slug delle rotte del frontend). Le luci non assegnate a una persona di reparto sono degli owner.
-export const DEPARTMENTS = ['it', 'mkt-qa', 'area-tecnica', 'gare', 'amministrazione', 'owner'];
-const DEFAULT_DEPT = 'owner';
+// Reparti (slug delle rotte del frontend) + 'scorta': le luci non assegnate a nessuna persona (non è un reparto, non ha pagina).
+export const DEPARTMENTS = ['it', 'mkt-qa', 'area-tecnica', 'gare', 'amministrazione', 'owner', 'scorta'];
+const DEFAULT_DEPT = 'scorta';
 // Avatar natalizi: personaggio + accessorio (disegnati dal frontend)
-export const AVATAR_KINDS = ['elfo', 'renna', 'pupazzo', 'omino', 'pinguino', 'orso', 'babbo', 'stella'];
-export const AVATAR_ACCESSORIES = ['', 'occhiali', 'cuffie', 'casco', 'corona', 'sciarpa'];
+export const AVATAR_KINDS = ['donna', 'uomo', 'elfo', 'renna', 'pupazzo', 'omino', 'pinguino', 'orso', 'babbo', 'stella'];
+export const AVATAR_ACCESSORIES = ['', 'occhiali', 'casco', 'corona', 'sciarpa'];
+/** tratti facoltativi degli avatar «donna»/«uomo» */
+export const AVATAR_TRAITS = { skin: ['chiara', 'mulatta'], hair: ['castani', 'biondi', 'neri'], eyes: ['scuri', 'verdi', 'azzurri'] };
 const DEFAULT_AVATAR = { kind: 'stella', acc: '' };
 
 export function seedState(ledCount) {
@@ -104,10 +106,20 @@ export class Store extends EventEmitter {
       p.desc = patch.desc.trim();
     }
     if (patch.avatar !== undefined) {
-      const { kind, acc = '' } = patch.avatar ?? {};
+      const { kind, acc = '', ...traits } = patch.avatar ?? {};
       if (!AVATAR_KINDS.includes(kind) || !AVATAR_ACCESSORIES.includes(acc))
         throw httpError(400, `Avatar non valido (personaggi: ${AVATAR_KINDS.join(', ')})`);
-      p.avatar = { kind, acc };
+      const avatar = { kind, acc };
+      if (traits.beard !== undefined) {
+        if (typeof traits.beard !== 'boolean') throw httpError(400, 'Avatar non valido (beard: true/false)');
+        if (traits.beard) avatar.beard = true;
+      }
+      for (const [k, allowed] of Object.entries(AVATAR_TRAITS)) {
+        if (traits[k] === undefined) continue;
+        if (!allowed.includes(traits[k])) throw httpError(400, `Avatar non valido (${k}: ${allowed.join(', ')})`);
+        avatar[k] = traits[k];
+      }
+      p.avatar = avatar;
     }
     if (patch.led !== undefined) {
       const led = Number(patch.led);

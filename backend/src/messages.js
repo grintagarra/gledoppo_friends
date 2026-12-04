@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { grinchify } from './profanity.js';
 
 const MAX_KEPT = 50;      // tengo solo gli ultimi messaggi
 const MAX_TEXT = 140;
@@ -24,8 +25,10 @@ export class MessageStore extends EventEmitter {
     }
   }
 
+  /** i messaggi come si mostrano: con una parolaccia tutto il messaggio è coperto di # e l'autore è un Grinch
+   *  (vale anche per i messaggi scritti prima del filtro) */
   list() {
-    return this.messages;
+    return this.messages.map((m) => ({ ...m, ...grinchify(m.text) }));
   }
 
   add({ author, text } = {}) {
@@ -33,11 +36,25 @@ export class MessageStore extends EventEmitter {
     const a = typeof author === 'string' ? author.replace(/\s+/g, ' ').trim() : '';
     if (!t || t.length > MAX_TEXT) throw httpError(400, `Messaggio non valido (1-${MAX_TEXT} caratteri)`);
     if (a.length > MAX_AUTHOR) throw httpError(400, `Nome troppo lungo (max ${MAX_AUTHOR} caratteri)`);
-    const msg = { id: this.nextId++, author: a || 'Anonimo', text: t, at: new Date().toISOString() };
+    // con una parolaccia il messaggio si salva già tutto coperto di # e marcato «grinch»
+    const msg = { id: this.nextId++, author: a || 'Anonimo', ...grinchify(t), at: new Date().toISOString() };
     this.messages = [...this.messages, msg].slice(-MAX_KEPT);
-    this.emit('change', this.messages);
+    this.emit('change', this.list());
     this.save().catch(console.error);
     return msg;
+  }
+
+  /** Azzera la bacheca (solo amministratori). Prima tiene una copia in messages.json.bak; restituisce quanti erano. */
+  async clear() {
+    const n = this.messages.length;
+    if (n) {
+      await fs.mkdir(path.dirname(this.file), { recursive: true });
+      await fs.writeFile(`${this.file}.bak`, JSON.stringify(this.messages, null, 2));
+    }
+    this.messages = [];
+    await this.save();
+    this.emit('change', this.list());
+    return { cleared: n };
   }
 
   async save() {

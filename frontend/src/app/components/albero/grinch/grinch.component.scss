@@ -1,0 +1,16 @@
+:host { display: block; }
+.bob { animation: bob 3.2s ease-in-out infinite; }
+.sway { transform-box: view-box; transform-origin: 72px 92px; animation: sway 2.6s ease-in-out infinite; }
+.wave { transform-box: view-box; transform-origin: 72px 92px; animation: wave 1.6s ease-in-out infinite; }
+.blink { animation: blink 1.2s steps(1) infinite; }
+.glow { animation: glow 2s ease-in-out infinite; }
+.float { animation: float 2.4s ease-out infinite; opacity: 0; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(16deg); } }
+@keyframes blink { 50% { opacity: .15; } }
+@keyframes glow { 50% { opacity: .45; } }
+@keyframes float { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+@media (prefers-reduced-motion: reduce) {
+  .bob, .sway, .wave, .blink, .glow { animation: none; }
+}

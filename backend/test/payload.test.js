@@ -32,6 +32,6 @@ test('effetto attivo -> niente LED singoli, colori dalle persone accese', () => 
   assert.deepEqual(p.seg.col, ['112233', '8C1C2F', '2A7A56']);
 });
 
-test('ogni luce nasce assegnata agli owner', () => {
-  assert.ok(seedState(50).people.every((p) => p.dept === 'owner'));
+test('ogni luce nasce come luce di scorta', () => {
+  assert.ok(seedState(50).people.every((p) => p.dept === 'scorta'));
 });

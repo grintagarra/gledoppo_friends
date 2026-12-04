@@ -1,71 +1,300 @@
 [
-  { "name": "Martina A.", "dept": "mkt-qa", "avatar": { "kind": "renna", "acc": "occhiali" },
-    "desc": "Ha certificato ISO 9001 anche la slitta di Babbo Natale: ora le renne compilano il modulo di non conformità." },
-  { "name": "Irene", "dept": "mkt-qa", "avatar": { "kind": "elfo", "acc": "sciarpa" },
-    "desc": "Inventa campagne con più fantasia di un elfo creativo e intanto fa HR: ha già fatto il colloquio a tutte le renne." },
-
-  { "name": "Francesca S.", "dept": "amministrazione", "avatar": { "kind": "pinguino", "acc": "sciarpa" },
-    "desc": "Tiene i conti del Polo Nord e segue le gare (e tanto ancora): nessun pacco parte senza protocollo." },
-  { "name": "Maurizio", "dept": "amministrazione", "avatar": { "kind": "orso", "acc": "occhiali" },
-    "desc": "Gestisce l'IT come Babbo Natale la lista dei buoni: tutto su un foglio, controllato due volte." },
-
-  { "name": "Francesca B.", "dept": "gare", "avatar": { "kind": "omino", "acc": "sciarpa" },
-    "desc": "Prepara un'offerta di gara più in fretta di quanto Babbo Natale incarti un regalo." },
-  { "name": "Martina C.", "dept": "gare", "avatar": { "kind": "pupazzo", "acc": "" },
-    "desc": "Non perde una scadenza nemmeno la notte di Natale: il calendario dell'Avvento è il suo cronoprogramma." },
-  { "name": "Roberta", "dept": "gare", "avatar": { "kind": "renna", "acc": "sciarpa" },
-    "desc": "Controlla la documentazione come un elfo controlla la lista dei buoni e dei cattivi: due volte, minimo." },
-  { "name": "Maria", "dept": "gare", "avatar": { "kind": "elfo", "acc": "" },
-    "desc": "Raccoglie requisiti e allegati come le renne raccolgono il fieno: instancabile, anche sotto la neve." },
-
-  { "name": "Macwell", "dept": "it", "avatar": { "kind": "elfo", "acc": "occhiali" },
-    "desc": "Spirito d'iniziativa e front-end: ha rifatto il camino e ora Babbo Natale scende a 60 fps." },
-  { "name": "Giuseppe B.", "dept": "it", "avatar": { "kind": "renna", "acc": "occhiali" },
-    "desc": "Java Master del Polo Nord: compila la lista dei regali in un solo build, senza NullPointerException." },
-  { "name": "Victor", "dept": "it", "avatar": { "kind": "pinguino", "acc": "cuffie" },
-    "desc": "Disegna flussi e processi della slitta: dal magazzino al camino senza un collo di bottiglia." },
-  { "name": "Jessica", "dept": "it", "avatar": { "kind": "elfo", "acc": "cuffie" },
-    "desc": "Veste l'albero a colpi di Tailwind: bg-gold, glow dorato e nemmeno un pixel fuori posto." },
-  { "name": "Antonio", "dept": "it", "avatar": { "kind": "omino", "acc": "occhiali" },
-    "desc": "Il suo motto è «non siamo 10 dita»: nemmeno gli elfi incartano cento regali tutti insieme." },
-  { "name": "Harold", "dept": "it", "avatar": { "kind": "orso", "acc": "sciarpa" },
-    "desc": "Responsabile «lavaggio mani» del laboratorio: nessun elfo tocca un regalo senza sapone." },
-  { "name": "Giuseppe P.", "dept": "it", "avatar": { "kind": "pupazzo", "acc": "occhiali" },
-    "desc": "Allena LLM a scrivere letterine a Babbo Natale e trova un POV anche sotto l'albero." },
-  { "name": "Alessandro G.", "dept": "it", "avatar": { "kind": "renna", "acc": "cuffie" },
-    "desc": "Bob aggiustatutto: ripara la slitta, il router e pure le lucine che si fulminano." },
-  { "name": "Claudia", "dept": "it", "avatar": { "kind": "pinguino", "acc": "occhiali" },
-    "desc": "Gestisce il CRM di Babbo Natale: ogni bambino tracciato, ogni letterina con il suo ticket." },
-  { "name": "Davide", "dept": "it", "avatar": { "kind": "orso", "acc": "cuffie" },
-    "desc": "Tiene accesi i server del Polo Nord (e altro): uptime al 100% anche a meno trenta." },
-
-  { "name": "Alessandro D.", "dept": "area-tecnica", "avatar": { "kind": "pupazzo", "acc": "casco" },
-    "desc": "Ha modellato in BIM il laboratorio degli elfi: ogni camino ha il suo codice IFC." },
-  { "name": "Daniele B.", "dept": "area-tecnica", "avatar": { "kind": "omino", "acc": "casco" },
-    "desc": "Progetta in Revit casette di pan di zenzero a norma antisismica." },
-  { "name": "Saverio", "dept": "area-tecnica", "avatar": { "kind": "orso", "acc": "casco" },
-    "desc": "Esporta in IFC anche la slitta: Babbo Natale la ispeziona col visore prima di partire." },
-  { "name": "Giulia", "dept": "area-tecnica", "avatar": { "kind": "pinguino", "acc": "casco" },
-    "desc": "Regina della clash detection tra renne e comignoli: zero interferenze garantite." },
-  { "name": "Daniele C.", "dept": "area-tecnica", "avatar": { "kind": "elfo", "acc": "casco" },
-    "desc": "Ha disegnato l'albero di Natale in Revit con le famiglie parametriche delle palline." },
-  { "name": "Alessandro R.", "dept": "area-tecnica", "avatar": { "kind": "pupazzo", "acc": "casco" },
-    "desc": "Misura la neve sul tetto e aggiorna il modello BIM in tempo reale." },
-  { "name": "Emanuela", "dept": "area-tecnica", "avatar": { "kind": "omino", "acc": "casco" },
-    "desc": "Trasforma ogni schizzo in un modello 3D più ordinato del magazzino giocattoli." },
-  { "name": "Paolo", "dept": "area-tecnica", "avatar": { "kind": "orso", "acc": "casco" },
-    "desc": "Il suo LOD è così alto che nel modello si vedono anche i fiocchi di neve." },
-  { "name": "Albert", "dept": "area-tecnica", "avatar": { "kind": "pinguino", "acc": "casco" },
-    "desc": "Converte qualsiasi file in IFC più in fretta di una renna che fa il giro del mondo." },
-  { "name": "Andrea", "dept": "area-tecnica", "avatar": { "kind": "elfo", "acc": "casco" },
-    "desc": "Allinea livelli e griglie come le palline sull'albero: tutto perfettamente in bolla." },
-  { "name": "Loris", "dept": "area-tecnica", "avatar": { "kind": "pupazzo", "acc": "casco" },
-    "desc": "Federa i modelli di tutto il team: il suo Revit non va mai in letargo." },
-  { "name": "Daniele V.", "dept": "area-tecnica", "avatar": { "kind": "omino", "acc": "casco" },
-    "desc": "Ha messo il cappello di Babbo Natale anche alle famiglie Revit." },
-
-  { "name": "Lorenzo", "dept": "owner", "avatar": { "kind": "babbo", "acc": "" },
-    "desc": "Il Babbo Natale dell'azienda: cerca di mettere d'accordo elfi, renne e perfino il Grinch." },
-  { "name": "Silvia", "dept": "owner", "avatar": { "kind": "renna", "acc": "corona" },
-    "desc": "Guardiana del budget: anche Babbo Natale deve presentarle tre preventivi prima di comprare i regali." }
+  {
+    "name": "Martina A.",
+    "dept": "mkt-qa",
+    "avatar": {
+      "kind": "donna",
+      "acc": "occhiali"
+    },
+    "desc": "Ha certificato ISO 9001 anche la slitta di Babbo Natale: ora le renne compilano il modulo di non conformità."
+  },
+  {
+    "name": "Irene",
+    "dept": "mkt-qa",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa",
+      "eyes": "verdi"
+    },
+    "desc": "Inventa campagne con più fantasia di un elfo creativo e intanto fa HR: ha già fatto il colloquio a tutte le renne."
+  },
+  {
+    "name": "Francesca S.",
+    "dept": "amministrazione",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa",
+      "hair": "biondi"
+    },
+    "desc": "COO del Polo Nord: sa quante renne sono in volo, quanti pacchi mancano e chi ha mangiato l'ultimo biscotto. Non le scappa nulla, nemmeno Babbo Natale."
+  },
+  {
+    "name": "Maurizio",
+    "dept": "amministrazione",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali"
+    },
+    "desc": "Gestisce l'IT come Babbo Natale la lista dei buoni: tutto su un foglio, controllato due volte."
+  },
+  {
+    "name": "Francesca B.",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa",
+      "hair": "biondi"
+    },
+    "desc": "Prepara un'offerta di gara più in fretta di quanto Babbo Natale incarti un regalo."
+  },
+  {
+    "name": "Martina C.",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": ""
+    },
+    "desc": "Non perde una scadenza nemmeno la notte di Natale: il calendario dell'Avvento è il suo cronoprogramma."
+  },
+  {
+    "name": "Roberta",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa"
+    },
+    "desc": "Controlla la documentazione come un elfo controlla la lista dei buoni e dei cattivi: due volte, minimo."
+  },
+  {
+    "name": "Maria",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": ""
+    },
+    "desc": "Raccoglie requisiti e allegati come le renne raccolgono il fieno: instancabile, anche sotto la neve."
+  },
+  {
+    "name": "Macwell",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali",
+      "skin": "mulatta"
+    },
+    "desc": "Ha modellato in IFC tutta la slitta di Babbo Natale, sensori compresi: renne e sacco sempre sotto controllo."
+  },
+  {
+    "name": "Giuseppe B.",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali"
+    },
+    "desc": "Java Master del Polo Nord: compila la lista dei regali in un solo build, senza NullPointerException e senza nemmeno un elfo in debug."
+  },
+  {
+    "name": "Victor",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "",
+      "skin": "mulatta"
+    },
+    "desc": "Disegna flussi e processi della slitta: dal magazzino al camino senza un collo di bottiglia."
+  },
+  {
+    "name": "Jessica",
+    "dept": "it",
+    "avatar": {
+      "kind": "donna",
+      "acc": ""
+    },
+    "desc": "Usa Tailwind come Thor il martello: un colpo e il sito brilla. Solo lei sa sollevarlo."
+  },
+  {
+    "name": "Antonio",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali",
+      "beard": true
+    },
+    "desc": "Il suo motto è «non siamo 10 dita»: nemmeno gli elfi incartano cento regali tutti insieme."
+  },
+  {
+    "name": "Harold",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "sciarpa",
+      "skin": "mulatta"
+    },
+    "desc": "Responsabile «lavaggio mani» del laboratorio: nessun elfo tocca un regalo senza sapone."
+  },
+  {
+    "name": "Giuseppe P.",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali"
+    },
+    "desc": "Allena LLM a scrivere letterine a Babbo Natale e trova un POV anche sotto l'albero."
+  },
+  {
+    "name": "Alessandro G.",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": ""
+    },
+    "desc": "Bob aggiustatutto: ripara la slitta, il router e pure le lucine che si fulminano."
+  },
+  {
+    "name": "Claudia",
+    "dept": "it",
+    "avatar": {
+      "kind": "donna",
+      "acc": "occhiali"
+    },
+    "desc": "Veglia sui gas fluorurati del Polo Nord: nessuna perdita, e il ghiaccio non si scioglie."
+  },
+  {
+    "name": "Davide",
+    "dept": "it",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "occhiali"
+    },
+    "desc": "Tiene accesi i server del Polo Nord (e altro): uptime al 100% anche a meno trenta."
+  },
+  {
+    "name": "Alessandro D.",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Ha modellato in BIM il laboratorio degli elfi: ogni camino ha il suo codice IFC."
+  },
+  {
+    "name": "Daniele B.",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Progetta in Revit casette di pan di zenzero a norma antisismica."
+  },
+  {
+    "name": "Saverio",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Esporta in IFC anche la slitta: Babbo Natale la ispeziona col visore prima di partire."
+  },
+  {
+    "name": "Giulia",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "donna",
+      "acc": "casco"
+    },
+    "desc": "Regina della clash detection tra renne e comignoli: zero interferenze garantite."
+  },
+  {
+    "name": "Daniele C.",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Programma i PLC Schneider del Polo Nord: un Modicon e le luci dell'albero si accendono in ladder."
+  },
+  {
+    "name": "Alessandro R.",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Misura la neve sul tetto e aggiorna il modello BIM in tempo reale."
+  },
+  {
+    "name": "Emanuela",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "donna",
+      "acc": "occhiali"
+    },
+    "desc": "Trasforma ogni schizzo in un modello 3D più ordinato del magazzino giocattoli."
+  },
+  {
+    "name": "Paolo",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Il suo LOD è così alto che nel modello si vedono anche i fiocchi di neve."
+  },
+  {
+    "name": "Albert",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco",
+      "hair": "biondi"
+    },
+    "desc": "Converte qualsiasi file in IFC più in fretta di una renna che fa il giro del mondo."
+  },
+  {
+    "name": "Andrea",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Allinea livelli e griglie come le palline sull'albero: tutto perfettamente in bolla."
+  },
+  {
+    "name": "Loris",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Federa i modelli di tutto il team: il suo Revit non va mai in letargo."
+  },
+  {
+    "name": "Daniele V.",
+    "dept": "area-tecnica",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "casco"
+    },
+    "desc": "Ha messo il cappello di Babbo Natale anche alle famiglie Revit."
+  },
+  {
+    "name": "Lorenzo",
+    "dept": "owner",
+    "avatar": {
+      "kind": "uomo",
+      "acc": "",
+      "hair": "biondi"
+    },
+    "desc": "Il Babbo Natale dell'azienda: cerca di mettere d'accordo elfi, renne e perfino il Grinch."
+  },
+  {
+    "name": "Silvia",
+    "dept": "owner",
+    "avatar": {
+      "kind": "donna",
+      "acc": "corona",
+      "hair": "biondi"
+    },
+    "desc": "Guardiana del budget: anche Babbo Natale deve presentarle tre preventivi prima di comprare i regali."
+  }
 ]

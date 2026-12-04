@@ -1,28 +1,38 @@
 import { Routes } from '@angular/router';
-import { DEPARTMENTS } from './departments';
-import { DepartmentComponent } from './department.component';
-import { HomeComponent } from './home.component';
-import { HomeNordicComponent } from './home-nordic.component';
-import { HomeArcadeComponent } from './home-arcade.component';
-import { HomeIpmComponent } from './home-ipm.component';
-import { ItDepartmentComponent } from './it-department.component';
-import { ItIpmComponent } from './it-ipm.component';
+import { REPARTI } from './components/dipartimenti/reparti';
+import { HomeIpmComponent } from './components/layout/home-ipm/home-ipm.component';
+import { adminGuard } from './core/admin.guard';
 
+// Home: l'insegna IPM. Il vecchio template "Circuito" (components/layout/home) resta nel codice ma non ha una route.
 export const routes: Routes = [
-  { path: '', component: HomeComponent, title: 'Albero di Natale' },
-  // template alternativi della home, da provare e confrontare
-  { path: 'template/1', component: HomeComponent, title: 'Albero di Natale – Template 1 · Circuito' },
-  { path: 'template/2', component: HomeNordicComponent, title: 'Albero di Natale – Template 2 · Nordico' },
-  { path: 'template/3', component: HomeArcadeComponent, title: 'Albero di Natale – Template 3 · Arcade' },
-  { path: 'template/4', component: HomeIpmComponent, title: 'Albero di Natale – Template 4 · IPM' },
-  { path: 'template/4/it', component: ItIpmComponent, title: 'IPM – Reparto IT' },
-  // l'IT ha una pagina tutta sua
-  { path: 'it', component: ItDepartmentComponent, title: 'Albero di Natale – IT' },
-  ...DEPARTMENTS.filter((d) => d.slug !== 'it').map((department) => ({
-    path: department.slug,
-    component: DepartmentComponent,
-    data: { department },
-    title: `Albero di Natale – ${department.name}`,
+  { path: '', component: HomeIpmComponent, title: 'Albero di Natale – IPM' },
+  // amministrazione: Jessica, Giuseppe B., Macwell, Victor (tutte le luci, effetti, persone e PIN)
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/admin/admin.component').then((m) => m.AdminComponent),
+    title: 'IPM – Admin',
+  },
+  { path: 'regia', redirectTo: 'admin' },
+  // vecchi indirizzi dei template
+  { path: 'template/4/it', redirectTo: 'it' },
+  { path: 'template/:n', redirectTo: '' },
+
+  // finestra del PIN: dal PIN si apre il reparto della persona
+  {
+    path: 'accesso',
+    loadComponent: () => import('./components/layout/accesso/accesso.component').then((m) => m.AccessoComponent),
+    title: 'IPM – Accesso',
+  },
+
+  // un QR code per reparto: http://<server>/<slug>, es. /it, /gare, /area-tecnica.
+  // Si guardano senza PIN; per accendere la propria luce o girare la ruota serve il PIN (lo controlla anche il backend).
+  ...REPARTI.map((reparto) => ({
+    path: reparto.slug,
+    loadComponent: () => import('./components/dipartimenti/reparto/reparto-page.component').then((m) => m.RepartoPageComponent),
+    data: { reparto },
+    title: `IPM – Reparto ${reparto.name}`,
   })),
+
   { path: '**', redirectTo: '' },
 ];

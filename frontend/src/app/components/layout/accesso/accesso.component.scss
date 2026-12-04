@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.ipm {
+  background: radial-gradient(ellipse at 50% 20%, #2c0d16 0%, #160609 55%, #0b0305 100%);
+  font-family: var(--font-sans);
+}
+
+.shake {
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
+}

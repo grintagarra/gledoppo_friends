@@ -1,7 +1,7 @@
 // Carica l'elenco delle persone nel backend in esecuzione.
 // Uso: node scripts/import-persone.js [url-backend]   (default http://localhost:3000)
 //
-// La persona n dell'elenco va sul LED n; le luci rimanenti diventano "Stelline" degli owner.
+// La persona n dell'elenco va sul LED n; le luci rimanenti diventano "Stelline", luci di scorta senza reparto.
 import fs from 'node:fs/promises';
 
 const api = (process.argv[2] ?? 'http://localhost:3000').replace(/\/+$/, '');
@@ -24,8 +24,8 @@ let extra = 0;
 for (const [led, light] of byLed.entries()) {
   const p = persone[led] ?? {
     name: `Stellina ${++extra}`,
-    dept: 'owner',
-    desc: 'Luce di scorta degli owner: brilla per chi arriverà il prossimo Natale.',
+    dept: 'scorta',
+    desc: 'Luce di scorta: brilla per chi arriverà il prossimo Natale.',
     avatar: { kind: 'stella', acc: '' },
   };
   await patch(light.id, p);

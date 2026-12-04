@@ -1,0 +1,309 @@
+<section class="w-full" aria-labelledby="slitta-title">
+  <h2 id="slitta-title" class="text-center font-script text-4xl text-[#f0d283]">La slitta di IPM</h2>
+  <p class="mt-1 text-center text-sm text-[#e7a3ad]" aria-live="polite">{{ caption() }}</p>
+
+  <!-- slitta con le renne, Babbo Natale (con l'Aircare 2R in mano) e il sacco -->
+  <div class="scene-box relative mx-auto mt-2 w-full max-w-5xl">
+    <svg viewBox="0 -40 1200 400" class="scene w-full" role="img"
+         aria-label="Babbo Natale arriva in slitta, con un Aircare 2R in mano, e si schianta contro il palazzo di IPM: escono tutti i regali">
+      <defs>
+        <linearGradient id="sl-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0273d" /><stop offset="1" stop-color="#6d1224" /></linearGradient>
+        <linearGradient id="sl-sack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98b52" /><stop offset="1" stop-color="#7a5530" /></linearGradient>
+        <linearGradient id="sl-deer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a06a3a" /><stop offset="1" stop-color="#6e4422" /></linearGradient>
+        <radialGradient id="sl-glow"><stop offset="0" stop-color="#f0d283" stop-opacity=".55" /><stop offset="1" stop-color="#f0d283" stop-opacity="0" /></radialGradient>
+        <linearGradient id="sl-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c5a4a" /><stop offset="1" stop-color="#5a3d31" /></linearGradient>
+        <radialGradient id="sl-nose"><stop offset="0" stop-color="#ff6b6b" /><stop offset=".45" stop-color="#ff1a1a" stop-opacity=".7" /><stop offset="1" stop-color="#ff1a1a" stop-opacity="0" /></radialGradient>
+      </defs>
+
+      <!-- neve per terra -->
+      <path d="M0 330 Q300 314 600 330 T1200 324 V362 H0 Z" fill="#f3efe4" opacity=".92" />
+      <path d="M60 330 l14 -40 l14 40 Z M80 330 l10 -28 l10 28 Z" fill="#17704a" opacity=".8" />
+
+      <!-- il palazzo di IPM, 3 piani -->
+      <g class="palazzo" [class.is-hit]="phase() === 'crash'" [class.is-cracked]="phase() === 'crash' || phase() === 'done'">
+        <rect x="900" y="90" width="230" height="240" fill="url(#sl-wall)" stroke="#3b241c" stroke-width="2" />
+        <path d="M900 170 H1130 M900 250 H1130" stroke="#3b241c" stroke-width="3" opacity=".7" />
+        @for (f of floors; track f) {
+          @for (wx of [922, 997, 1072]; track wx) {
+            <rect [attr.x]="wx" [attr.y]="f + 16" width="36" height="44" rx="3" fill="#f0d283" class="win" stroke="#3b241c" stroke-width="2" />
+            <path [attr.d]="'M' + (wx + 18) + ' ' + (f + 16) + ' v44 M' + wx + ' ' + (f + 38) + ' h36'" stroke="#3b241c" stroke-width="2" />
+          }
+        }
+        <!-- porta (al posto della finestra centrale del piano terra) -->
+        <rect x="993" y="268" width="44" height="62" rx="3" fill="#2a050d" stroke="#f0d283" stroke-width="2" />
+        <circle cx="1028" cy="300" r="2.5" fill="#f0d283" />
+        <path d="M985 268 q30 -14 60 0" fill="none" stroke="#1f8a5b" stroke-width="6" stroke-linecap="round" />
+        <!-- tetto con la neve e l'insegna -->
+        <rect x="890" y="80" width="250" height="12" rx="3" fill="#3b241c" />
+        <path d="M888 82 q20 -10 40 -2 q30 -12 60 -2 q30 -12 60 0 q30 -10 60 -2 q20 -6 34 2 v-4 H888 Z" fill="#fbf3d9" />
+        <rect x="960" y="36" width="110" height="38" rx="6" fill="#a8283d" stroke="#f0d283" stroke-width="3" />
+        <text x="1015" y="64" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="#f0d283" class="sign">IPM</text>
+        <path d="M975 74 v6 M1055 74 v6" stroke="#3b241c" stroke-width="3" />
+        <!-- crepe dopo lo schianto -->
+        <g class="cracks" fill="none" stroke="#1a0b07" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M902 110 l18 6 l-6 14 l20 8 M902 110 l14 -10 l10 4 M920 116 l10 -20" />
+          <path d="M902 128 l12 20 l-8 12 l14 16" />
+        </g>
+      </g>
+
+      <!-- lo schianto -->
+      <g class="boom" [class.go]="phase() === 'crash'" aria-hidden="true">
+        <path d="M905 118 l22 -40 l4 30 l34 -24 l-14 34 l40 2 l-34 18 l28 26 l-40 -6 l4 40 l-26 -30 l-20 34 l-4 -38 l-36 16 l20 -30 l-36 -10 l38 -10 l-26 -30z" fill="#f0d283" stroke="#c0273d" stroke-width="4" />
+        <text x="922" y="128" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="900" fill="#c0273d" transform="rotate(-10 922 122)">CRASH!</text>
+      </g>
+      @if (phase() !== 'wait' && phase() !== 'fly') {
+        <g aria-hidden="true">
+          @for (d of debris; track $index) {
+            <rect class="debris" x="900" y="110" width="12" height="7" rx="1" [attr.fill]="d.color" [style.--tx]="d.tx" [style.--ty]="d.ty" [style.--r]="d.r" [style.animation-delay]="d.delay" />
+          }
+        </g>
+      }
+      <circle #impact cx="905" cy="115" r="1" fill="none" />
+    </svg>
+
+    <!-- la slitta: livello a parte (si muove solo con transform, fluido) con Babbo Natale che non molla mai l'Aircare 2R -->
+    <div [attr.class]="'ride pointer-events-none absolute is-' + phase()" aria-hidden="true">
+      <div class="bob">
+        <svg viewBox="0 -50 780 310" class="block w-full overflow-visible">
+      <g class="flight">
+        <!-- scia di polvere di stelle -->
+        <g class="trail" aria-hidden="true">
+          @for (t of trail; track $index) {
+            <circle [attr.cx]="t.x" [attr.cy]="t.y" [attr.r]="t.r" fill="#f0d283" [style.animation-delay]="t.delay" />
+          }
+        </g>
+
+        <!-- finimenti: dalla slitta alle renne -->
+        <path d="M440 172 Q480 182 512 166 M560 162 Q600 172 650 156" fill="none" stroke="#d4a437" stroke-width="3" stroke-linecap="round" />
+        <path class="reins" d="M404 143 Q470 122 548 128 M548 128 Q610 112 690 118" fill="none" stroke="#7a1426" stroke-width="2.4" stroke-linecap="round" />
+
+        <!-- renne: la seconda è Rudolph, naso rosso -->
+        @for (r of reindeer; track r.x) {
+          <g class="deer" [attr.transform]="'translate(' + r.x + ' ' + r.y + ')'" [style.animation-delay]="r.delay">
+            <g class="leg leg-a"><path d="M-28 8 L-34 34 L-30 44" fill="none" stroke="#5a3519" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <g class="leg leg-b"><path d="M-18 10 L-14 36 L-10 44" fill="none" stroke="#6e4422" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <g class="leg leg-b"><path d="M20 10 L26 34 L22 44" fill="none" stroke="#5a3519" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <g class="leg leg-a"><path d="M30 8 L36 32 L42 40" fill="none" stroke="#6e4422" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <ellipse cx="0" cy="0" rx="42" ry="18" fill="url(#sl-deer)" />
+            <ellipse cx="2" cy="7" rx="28" ry="8" fill="#c99a68" opacity=".7" />
+            <circle cx="-42" cy="-6" r="6" fill="#fbf3d9" />
+            <path d="M24 -6 Q34 -26 46 -38" fill="none" stroke="url(#sl-deer)" stroke-width="16" stroke-linecap="round" />
+            <path d="M28 -10 Q36 -24 46 -34" fill="none" stroke="#c0273d" stroke-width="4" />
+            <circle cx="33" cy="-15" r="3.4" fill="#f0d283" stroke="#b5893f" stroke-width=".8" />
+            <g class="head">
+              <path d="M44 -52 q-6 -14 -18 -20 M38 -62 q-8 -1 -12 -8 M50 -52 q2 -16 14 -22 M58 -66 q9 -1 12 -8" fill="none" stroke="#d9b27a" stroke-width="3.4" stroke-linecap="round" />
+              <ellipse cx="54" cy="-42" rx="15" ry="11" fill="#a06a3a" transform="rotate(12 54 -42)" />
+              <ellipse cx="42" cy="-50" rx="6" ry="3" fill="#8b5a2b" transform="rotate(-35 42 -50)" />
+              <circle cx="55" cy="-46" r="2.4" fill="#2a050d" /><circle cx="55.8" cy="-46.8" r=".8" fill="#fff" />
+              <path d="M58 -36 q4 3 8 0" fill="none" stroke="#2a050d" stroke-width="1.4" stroke-linecap="round" />
+              @if (r.rudolph) {
+                <circle cx="68" cy="-39" r="16" fill="url(#sl-nose)" class="nose-glow" />
+                <circle cx="68" cy="-39" r="5.5" fill="#ff1a1a" />
+                <circle cx="66.5" cy="-40.5" r="1.6" fill="#fff" opacity=".8" />
+              } @else {
+                <circle cx="68" cy="-39" r="4" fill="#3b1e0c" />
+              }
+            </g>
+          </g>
+        }
+
+        <g transform="translate(70 0)">
+          <!-- pattini -->
+          <path d="M40 215 H330 Q372 215 372 186 Q372 170 356 170" fill="none" stroke="#d4a437" stroke-width="7" stroke-linecap="round" />
+          <path d="M95 188 V215 M175 188 V215 M255 188 V215 M315 188 V215" stroke="#d4a437" stroke-width="5" stroke-linecap="round" />
+
+          <!-- Babbo Natale: occhiolino, guance rosse e l'Aircare 2R alzato -->
+          <g class="santa">
+            <!-- braccio alzato con l'Aircare 2R -->
+            <g class="raise">
+              <path d="M290 108 Q312 84 322 52" fill="none" stroke="#c0273d" stroke-width="13" stroke-linecap="round" />
+              <circle cx="323" cy="48" r="7.5" fill="#fbf3d9" />
+              <g class="aircare" transform="translate(310 6)">
+                <rect x="-4" y="-4" width="34" height="46" rx="9" fill="#f0d283" opacity=".25" class="aircare-glow" />
+                <rect x="0" y="0" width="26" height="38" rx="6" fill="#f4f7f8" stroke="#8fa3ad" stroke-width="1.4" />
+                <rect x="4" y="5" width="18" height="11" rx="2" fill="#16323d" />
+                <text x="13" y="13.6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="7" font-weight="900" fill="#5ee0ff">2R</text>
+                <circle cx="9" cy="24" r="2.4" fill="#5ee0ff" /><circle cx="17" cy="24" r="2.4" fill="#c7d3d8" />
+                <text x="13" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="4.6" font-weight="700" fill="#4a6470">Aircare</text>
+              </g>
+            </g>
+            <ellipse cx="268" cy="130" rx="36" ry="40" fill="#c0273d" />
+            <rect x="233" y="132" width="70" height="10" rx="3" fill="#2a050d" />
+            <rect x="262" y="131" width="13" height="12" rx="2" fill="none" stroke="#f0d283" stroke-width="2.5" />
+            <!-- braccio in avanti: manica rossa, polsino di pelliccia e guanto nero che stringe le redini -->
+            <path d="M292 112 Q314 116 324 134" fill="none" stroke="#a11f33" stroke-width="15" stroke-linecap="round" />
+            <path d="M292 112 Q314 116 324 134" fill="none" stroke="#c0273d" stroke-width="11" stroke-linecap="round" />
+            <ellipse cx="326" cy="138" rx="8" ry="5.5" fill="#fbf3d9" transform="rotate(-35 326 138)" />
+            <ellipse cx="334" cy="143" rx="7" ry="6" fill="#2a050d" />
+            <path d="M329 139 q-2 -5 3 -6" fill="none" stroke="#2a050d" stroke-width="4" stroke-linecap="round" />
+            <path d="M331 146 h7" stroke="#4a2a30" stroke-width="1" />
+            <circle cx="268" cy="76" r="21" fill="#f2c9a0" />
+            <circle cx="255" cy="82" r="5" fill="#ff8f8f" opacity=".7" /><circle cx="281" cy="82" r="5" fill="#ff8f8f" opacity=".7" />
+            <path d="M246 80 q2 32 22 36 q20 -4 22 -36 q-10 8 -22 8 q-12 0 -22 -8z" fill="#fbf3d9" />
+            <path d="M259 93 q9 8 18 0" fill="#7a1426" />
+            <path d="M262 93.5 q6 3 12 0" fill="#fff" />
+            <path d="M255 84 q7 -7 13 -1 q6 -6 13 1" fill="#fbf3d9" stroke="#e6dcc6" stroke-width="1.2" />
+            <path d="M257 71 q4 -3 8 0" fill="none" stroke="#2a050d" stroke-width="2" stroke-linecap="round" />
+            <circle cx="276" cy="70" r="2.6" fill="#2a050d" /><circle cx="276.9" cy="69.2" r=".9" fill="#fff" />
+            <path d="M255 64 l8 -2 M273 62 l8 2" stroke="#fbf3d9" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="268" cy="78" r="3.6" fill="#e58f84" />
+            <g class="hat">
+              <path d="M246 64 q2 -36 40 -32 q18 4 26 26 l-11 4 q-8 -14 -21 -12 z" fill="#c0273d" />
+              <circle cx="309" cy="60" r="7.5" fill="#fbf3d9" class="pompom" />
+            </g>
+            <rect x="243" y="58" width="50" height="10" rx="5" fill="#fbf3d9" />
+          </g>
+
+          <!-- nuvoletta -->
+          <g class="hoho" aria-hidden="true">
+            <path d="M186 -26 h66 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-8 l2 9 l-10 -9 h-50 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8z" fill="#fbf3d9" />
+            <text x="219" y="-5" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#a8283d">Ho ho ho!</text>
+          </g>
+
+          <!-- cassa della slitta -->
+          <path d="M48 118 H232 Q262 118 290 138 L332 160 Q350 170 342 182 Q334 192 312 192 H98 Q56 192 50 156 Z" fill="url(#sl-body)" stroke="#f0d283" stroke-width="3" />
+          <path d="M62 138 H226" stroke="#f0d283" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8" />
+          <path d="M70 170 q30 -14 60 0 t60 0 t60 0" fill="none" stroke="#f0d283" stroke-width="2" opacity=".7" />
+
+          <!-- il sacco dei regali -->
+          <g class="sack">
+            <ellipse cx="128" cy="72" rx="80" ry="60" fill="url(#sl-glow)" class="glow" />
+            <g class="peek">
+              <rect x="96" y="24" width="26" height="24" rx="3" fill="#2563b0" /><rect x="106" y="24" width="6" height="24" fill="#f6e4ad" />
+              <rect x="128" y="16" width="28" height="30" rx="3" fill="#1f8a5b" /><rect x="139" y="16" width="6" height="30" fill="#f0d283" />
+              <rect x="150" y="30" width="22" height="18" rx="3" fill="#e0a526" /><rect x="158" y="30" width="6" height="18" fill="#a8283d" />
+            </g>
+            <path d="M70 122 Q52 80 92 52 Q128 36 166 52 Q206 80 188 122 Z" fill="url(#sl-sack)" stroke="#5a3b1e" stroke-width="2.5" />
+            <path d="M92 52 Q128 64 166 52" fill="none" stroke="#5a3b1e" stroke-width="5" stroke-linecap="round" />
+            <path d="M100 80 q8 18 2 36 M150 76 q-6 20 2 40" fill="none" stroke="#5a3b1e" stroke-width="1.6" opacity=".45" />
+            <text x="129" y="102" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#5a3b1e" opacity=".75">IPM</text>
+          </g>
+        </g>
+      </g>
+      <!-- stelline che girano sopra la testa di Babbo Natale dopo la botta -->
+      <g class="dizzy" transform="translate(338 22)" aria-hidden="true">
+        <g transform="scale(1 .35)"><g class="orbit">
+          @for (a of [0, 120, 240]; track a) {
+            <path [attr.transform]="'rotate(' + a + ') translate(34 0)'" d="M0 -9 l2.6 6 6.4 .6 -4.8 4.2 1.4 6.4 -5.6 -3.4 -5.6 3.4 1.4 -6.4 -4.8 -4.2 6.4 -.6z" fill="#f0d283" />
+          }
+        </g></g>
+      </g>
+              </svg>
+      </div>
+    </div>
+    @if (phase() === 'done') {
+      <button type="button" (click)="replay()"
+              class="replay absolute bottom-[4%] left-[2%] rounded-full border border-[#f0d283]/60 bg-[#2a050d]/80 px-3 py-1.5 text-xs font-bold text-[#f0d283] hover:bg-[#f0d283] hover:text-[#2a050d]">
+        Rifai lo schianto 🔁
+      </button>
+    }
+  </div>
+
+  <!-- i regali sono già pronti (nascosti) prima dello schianto: alla botta partono e basta, senza scatti -->
+  <div class="gifts-area" [class.is-out]="launched()" [attr.inert]="launched() ? null : ''" [attr.aria-hidden]="!launched()">
+    <!-- legenda: colore della carta per reparto -->
+    <ul class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-[#f6e4ad]" aria-label="Colori dei regali per reparto">
+      @for (d of legenda; track d.slug) {
+        <li class="flex items-center gap-1.5"><span class="size-3 rounded-sm border border-white/20" [style.background]="d.wrap.box"></span>{{ d.name }}</li>
+      }
+    </ul>
+
+    <!-- i regali -->
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="gift-shine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".18" />
+        </linearGradient>
+      </defs>
+    </svg>
+    <!-- 10 regali per riga, larghi quanto la scena dell'animazione; l'ultima riga è centrata -->
+    <ul class="mx-auto mt-5 flex w-full max-w-5xl flex-wrap justify-center gap-y-4" aria-label="Regali: uno per ogni persona di IPM">
+      @for (g of regali(); track g.person.id; let i = $index) {
+        <li class="gift-in relative basis-1/4 px-1 sm:basis-1/6 lg:basis-[10%]" [class.go]="launched()" [style.animation-delay]="i * 0.04 + 's'"
+            [style.--fx]="from()[i]?.x" [style.--fy]="from()[i]?.y" [style.--rot]="flyRot(i)">
+          <button type="button" (click)="pick(i)" class="gift group flex w-full flex-col items-center gap-1" [class.is-opening]="opening() === i"
+                  [attr.aria-label]="'Apri il regalo di ' + g.person.name + ' - LED ' + g.person.led + ', reparto ' + g.deptName">
+            <svg viewBox="0 0 60 60" class="box w-14 sm:w-16 overflow-visible drop-shadow-[0_6px_8px_rgba(0,0,0,.45)]" aria-hidden="true"
+                 [style.animation-delay]="(i % 7) * -0.4 + 's'">
+              <rect x="9" y="24" width="42" height="32" rx="3" [attr.fill]="g.wrap.box" />
+              <rect x="9" y="24" width="42" height="32" rx="3" fill="url(#gift-shine)" />
+              <rect x="27" y="24" width="6" height="32" [attr.fill]="g.wrap.ribbon" />
+              <g class="lid" [class.is-off]="unwrapped().has(g.person.id)">
+                <rect x="6" y="17" width="48" height="10" rx="2.5" [attr.fill]="g.wrap.lid" />
+                <rect x="27" y="17" width="6" height="10" [attr.fill]="g.wrap.ribbon" />
+                <path class="bow" d="M30 17 q-14 -14 -16 -4 q0 6 16 4 q14 -14 16 -4 q0 6 -16 4z" [attr.fill]="g.wrap.ribbon" />
+              </g>
+              @if (unwrapped().has(g.person.id)) {
+                <text x="30" y="21" text-anchor="middle" font-size="12" class="twinkle" aria-hidden="true">✨</text>
+              } @else if (i % 5 === 2) {
+                <path d="M50 12 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6z" fill="#fff3c4" class="twinkle" [style.animation-delay]="i * 0.3 + 's'" />
+              }
+            </svg>
+            <!-- nome - numero del LED: sempre intero, va a capo se serve -->
+            <span class="block w-full text-center font-serif text-sm font-bold leading-tight text-[#f6e4ad] group-hover:text-[#f0d283] lg:text-[13px]">
+              {{ g.person.name }} <span class="whitespace-nowrap tabular-nums text-[#f0d283]/80">- {{ g.person.led }}</span>
+            </span>
+          </button>
+          @if (opening() === i) {
+            <!-- coriandoli quando si scarta -->
+            <span class="pointer-events-none absolute left-1/2 top-8" aria-hidden="true">
+              @for (c of burst; track $index) {
+                <span class="burst absolute block h-2 w-1.5 rounded-sm" [style.background]="c.color" [style.--tx]="c.tx" [style.--ty]="c.ty" [style.--r]="c.r"></span>
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+    <p class="mt-3 text-center text-xs text-[#e7a3ad]/80">{{ unwrapped().size }} su {{ regali().length }} regali scartati</p>
+  </div>
+</section>
+
+<!-- scheda della persona -->
+@if (current(); as g) {
+  <div class="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" (click)="close()">
+    <article role="dialog" aria-modal="true" [attr.aria-label]="'Regalo di ' + g.person.name" (click)="$event.stopPropagation()"
+             class="card-pop relative w-full max-w-sm overflow-hidden rounded-2xl border-2 border-[#f0d283] bg-linear-to-b from-[#2c0d16] to-[#16060a] text-[#fbf3d9] shadow-2xl shadow-black">
+      <!-- nastro del regalo -->
+      <div class="relative px-4 pb-3 pt-4 text-center" [style.background]="g.wrap.box">
+        <span class="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2" [style.background]="g.wrap.ribbon" aria-hidden="true"></span>
+        <p class="relative inline-block rounded-full bg-[#16060a]/80 px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.3em] text-[#f6e4ad]">{{ g.pass }}</p>
+        <button type="button" (click)="close()" aria-label="Chiudi"
+                class="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-[#16060a]/70 text-[#f6e4ad] hover:bg-[#16060a]">✕</button>
+      </div>
+
+      <div class="flex items-center gap-3 p-4">
+        <app-avatar [avatar]="g.person.avatar" [color]="g.person.color" [dept]="g.person.dept" class="size-20 shrink-0 rounded-full ring-2 ring-[#f0d283] ring-offset-2 ring-offset-[#2c0d16]" />
+        <div class="min-w-0">
+          <h3 class="truncate font-serif text-3xl font-bold leading-tight text-[#f0d283]">{{ g.person.name }} <span class="tabular-nums text-xl text-[#f0d283]/70">- {{ g.person.led }}</span></h3>
+          <p class="text-xs text-[#e7a3ad]">Reparto <b class="text-[#f6e4ad]">{{ g.deptName }}</b></p>
+        </div>
+      </div>
+
+      <div class="mx-4 rounded-xl bg-[#d4a437]/15 px-3 py-1.5">
+        <span class="block text-xs font-black uppercase tracking-wider text-[#f0d283]">⚔ {{ g.profile.classe }}</span>
+      </div>
+      @if (g.person.desc) {
+        <p class="mt-3 px-4 font-serif text-[17px] italic leading-snug text-[#fbf3d9]/90">“{{ g.person.desc }}”</p>
+      }
+      <dl class="mx-4 mt-3 grid gap-1.5 text-xs">
+        @if (g.profile.power) {
+          <div class="flex gap-2 rounded-xl border border-[#7fe0a8]/25 bg-[#7fe0a8]/5 px-3 py-2">
+            <dt class="shrink-0" title="Superpotere">✨</dt><dd class="text-[#f6e4ad]"><b class="text-[#7fe0a8]">Superpotere:</b> {{ g.profile.power }}</dd>
+          </div>
+        }
+        @if (g.profile.weakness) {
+          <div class="flex gap-2 rounded-xl border border-[#ff8a9a]/25 bg-[#ff8a9a]/5 px-3 py-2">
+            <dt class="shrink-0" title="Kryptonite">☠️</dt><dd class="text-[#f6e4ad]"><b class="text-[#ff8a9a]">Kryptonite:</b> {{ g.profile.weakness }}</dd>
+          </div>
+        }
+      </dl>
+
+      <div class="mt-4 flex items-center justify-between border-t border-dashed border-[#d4a437]/30 px-4 py-3">
+        <button type="button" (click)="step(-1)" class="rounded-full border border-[#d4a437]/50 px-3 py-1 text-sm text-[#f6e4ad] hover:bg-[#d4a437]/10" aria-label="Regalo precedente">‹ prec.</button>
+        <span class="text-xs tabular-nums text-[#e7a3ad]">{{ (selected() ?? 0) + 1 }} / {{ regali().length }}</span>
+        <button type="button" (click)="step(1)" class="rounded-full border border-[#d4a437]/50 px-3 py-1 text-sm text-[#f6e4ad] hover:bg-[#d4a437]/10" aria-label="Regalo successivo">succ. ›</button>
+      </div>
+    </article>
+  </div>
+}

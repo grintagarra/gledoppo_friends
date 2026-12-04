@@ -1,0 +1,21 @@
+<div class="chip fixed right-3 top-[max(.75rem,env(safe-area-inset-top))] z-40 flex items-center gap-2 rounded-full border border-[#d4a437]/40 bg-[#1c0a10]/85 py-1 pl-1 pr-1 text-sm text-[#f6e4ad] shadow-lg shadow-black/40 backdrop-blur">
+  @if (auth.user(); as u) {
+    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#d4a437]/25 font-serif font-bold text-[#f0d283]" aria-hidden="true">{{ u.name.charAt(0) }}</span>
+    <span class="hidden flex-col leading-tight sm:flex">
+      <b class="text-[#fbf3d9]">{{ u.name }}</b>
+      <span class="text-[11px] text-[#e7a3ad]">{{ u.admin ? 'gestisce le luci' : dept()?.name }}</span>
+    </span>
+    @if (u.admin) {
+      <a routerLink="/admin" class="rounded-full px-2.5 py-1 text-xs font-bold text-[#f0d283] hover:bg-[#f0d283]/15">Admin</a>
+    } @else {
+      <a [routerLink]="'/' + u.dept" class="rounded-full px-2.5 py-1 text-xs font-bold text-[#f0d283] hover:bg-[#f0d283]/15">Il mio reparto</a>
+    }
+    <button type="button" (click)="logout()" [attr.aria-label]="'Esci (' + u.name + ')'"
+            class="rounded-full bg-[#a8283d] px-3 py-1 text-xs font-bold text-[#fbf3d9] hover:bg-[#c0273d]">Esci</button>
+  } @else {
+    <a routerLink="/accesso" [queryParams]="{ r: 'home' }" class="rounded-full px-3 py-1 text-xs font-bold text-[#f0d283] hover:bg-[#f0d283]/15">🔑 Entra con il PIN</a>
+  }
+</div>
+@if (bye()) {
+  <p role="status" class="bye fixed right-3 top-16 z-40 rounded-xl bg-[#fbf3d9] px-3 py-1.5 text-xs font-bold text-[#2a050d] shadow-lg">{{ bye() }}</p>
+}

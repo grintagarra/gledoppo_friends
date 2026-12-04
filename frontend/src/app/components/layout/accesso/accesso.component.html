@@ -1,0 +1,47 @@
+<div class="ipm relative isolate grid min-h-dvh place-items-center overflow-hidden px-4 py-10 text-[#fbf3d9]">
+  <div aria-hidden="true" class="pointer-events-none absolute left-1/2 top-[12%] -z-10 h-[360px] w-[min(90vw,620px)] -translate-x-1/2 rounded-full bg-[#8e1b31]/40 blur-[90px]"></div>
+
+  <main class="w-full max-w-xs text-center">
+    <p class="font-script text-3xl text-[#f0d283]">Buon Natale da</p>
+    <h1 class="mt-1 font-serif text-5xl font-black tracking-wider text-[#f0d283] drop-shadow-[0_0_18px_rgba(240,210,131,.35)]">IPM</h1>
+    <p class="mt-4 text-sm text-[#e7a3ad]">
+      @if (deptName()) { {{ r() === 'admin' ? 'Area' : 'Reparto' }} <b class="text-[#f6e4ad]">{{ deptName() }}</b> · }
+      inserisci il tuo PIN
+    </p>
+
+    <!-- 6 lampadine: si accendono man mano che si digita -->
+    <div class="mt-6 flex justify-center gap-3" [class.shake]="error()" aria-live="polite"
+         [attr.aria-label]="pin().length + ' cifre su 6'">
+      @for (i of slots; track i) {
+        <span class="size-5 rounded-full border-2 border-[#d4a437] transition"
+              [class]="i < pin().length || welcome() ? 'bg-[#f0d283] shadow-[0_0_14px_#f0d283]' : 'bg-[#2a050d]'"></span>
+      }
+    </div>
+
+    <p class="mt-4 h-6 text-sm" role="status">
+      @if (welcome()) {
+        <span class="text-[#7fe0a8]">Ciao {{ welcome() }}! Si accendono le luci…</span>
+      } @else if (error()) {
+        <span class="text-[#ff8a9a]">{{ error() }}</span>
+      } @else if (checking()) {
+        <span class="text-[#e7a3ad]">verifica…</span>
+      }
+    </p>
+
+    <div class="mt-4 grid grid-cols-3 gap-3">
+      @for (k of keys; track $index) {
+        @if (k) {
+          <button type="button" (click)="press(k)" [disabled]="checking() || !!welcome()"
+                  [attr.aria-label]="k === '⌫' ? 'Cancella' : k"
+                  class="aspect-square rounded-full border border-[#d4a437]/50 bg-[#1c0a10]/80 font-serif text-2xl font-bold text-[#f6e4ad] shadow-lg shadow-black/40
+                         transition hover:border-[#f0d283] hover:bg-[#4f0b19] active:scale-95 active:bg-[#7a1426] disabled:opacity-40">
+            {{ k }}
+          </button>
+        } @else {
+          <span></span>
+        }
+      }
+    </div>
+    <p class="mt-6 text-xs text-[#e7a3ad]/70">Il PIN è personale: apre la pagina del tuo reparto.</p>
+  </main>
+</div>

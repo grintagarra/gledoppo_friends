@@ -8,6 +8,9 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
+      "schematics": {
+        "@schematics/angular:component": { "style": "scss" }
+      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -17,6 +20,7 @@
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
             "styles": ["src/styles.css"]
           },
           "configurations": {

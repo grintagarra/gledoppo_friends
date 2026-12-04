@@ -1,0 +1,52 @@
+:host { display: block; }
+.ipm { background: radial-gradient(ellipse at 50% 20%, #2c0d16 0%, #160609 55%, #0b0305 100%); font-family: var(--font-sans); }
+.beam { position: absolute; top: -10%; width: 38vw; height: 120%; opacity: .16; filter: blur(6px);
+        background: linear-gradient(to bottom, #f6e4ad, transparent 80%); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); }
+.beam-l { left: 2%; transform-origin: 50% 0; animation: sweep 9s ease-in-out infinite alternate; }
+.beam-r { right: 2%; transform-origin: 50% 0; animation: sweep 11s ease-in-out infinite alternate-reverse; }
+@keyframes sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+
+.bulb { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .2s ease-out; outline: none; }
+.bulb:hover, .bulb:focus-visible { transform: scale(1.25); }
+.bulb:active { transform: scale(.9); }
+/* le lampadine degli altri si guardano soltanto; la propria ha un anello dorato */
+.bulb.is-locked { cursor: default; transform: none; }
+.mine-ring { transform-box: fill-box; transform-origin: center; animation: mine 6s linear infinite; }
+@keyframes mine { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mine-ring { animation: none; } }
+.is-on { animation: flicker 3s ease-in-out infinite; }
+@keyframes flicker { 0%, 47%, 53%, 100% { opacity: 1; } 50% { opacity: .75; } }
+
+/* il pass dondola appeso al cordino; le lampadine della testata fanno il "chase" */
+.pass { transform-origin: 50% -20px; }
+.pass:hover { animation: swing 1.4s ease-in-out; }
+@keyframes swing { 20% { transform: rotate(2deg); } 45% { transform: rotate(-1.5deg); } 70% { transform: rotate(.8deg); } 100% { transform: rotate(0); } }
+.mini { animation: chase 1.5s steps(1) infinite; }
+@keyframes chase { 50% { opacity: .35; } }
+.marquee { box-shadow: inset 0 0 24px #000, 0 0 24px rgba(212,164,55,.25); }
+.chase { animation: chase .6s steps(1) infinite; }
+.grinch-pop { animation: grinch-pop .45s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center; }
+@keyframes grinch-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+.panettone-spin { animation: wobble .35s ease-in-out infinite; }
+
+/* più giocoso: avatar che saltella, coriandoli, vincitore della ruota */
+.hop { transition: transform .2s; }
+.pass:hover .hop { animation: hop .6s ease-out; }
+@keyframes hop { 30% { transform: translateY(-10px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } 80% { transform: translateY(-3px); } }
+.confetto { animation: confetto 1.1s ease-out forwards; opacity: 0; }
+@keyframes confetto { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(-160px) rotate(var(--rot)); } }
+.is-winner { animation: winner 1s ease-in-out infinite alternate; }
+@keyframes winner { to { box-shadow: 0 0 40px #f0d283; } }
+.crown { animation: crown 1.2s ease-in-out infinite alternate; }
+@keyframes crown { to { transform: rotate(-8deg) translateY(-4px); } }
+.winner { animation: pop .5s cubic-bezier(.2,.9,.3,1.6); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+.wobble:hover:not(:disabled) { animation: wobble .5s ease-in-out; }
+@keyframes wobble { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.is-picked { transform: scale(1.35); }
+.spot-ring { animation: ring .5s ease-out infinite alternate; }
+@keyframes ring { to { stroke-opacity: .2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .beam, .is-on, .mini, .pass:hover, .pass:hover .hop, .chase, .panettone-spin, .grinch-pop, .confetto, .is-winner, .crown, .winner, .wobble:hover, .spot-ring { animation: none; }
+}

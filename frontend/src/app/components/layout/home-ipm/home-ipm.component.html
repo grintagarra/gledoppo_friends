@@ -1,0 +1,156 @@
+<div class="ipm relative isolate min-h-dvh overflow-hidden text-[#fbf3d9]">
+  <!-- fari che spazzano il cielo e scintille dorate -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+    <div class="beam beam-l"></div>
+    <div class="beam beam-r"></div>
+    <div class="absolute left-1/2 top-[30%] h-[420px] w-[min(90vw,900px)] -translate-x-1/2 rounded-full bg-[#8e1b31]/35 blur-[90px]"></div>
+  </div>
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden motion-reduce:hidden">
+    @for (s of sparks; track $index) {
+      <span class="animate-snow absolute -top-4 rounded-full bg-[#f0d283]"
+            [style.left]="s.left" [style.width]="s.size" [style.height]="s.size" [style.opacity]=".55"
+            [style.animation-duration]="s.duration" [style.animation-delay]="s.delay" [style.--drift]="s.drift"></span>
+    }
+  </div>
+
+  <main class="flex min-h-dvh w-full flex-col items-center px-4 pb-20 pt-[max(4rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-[max(1.5rem,env(safe-area-inset-top))]">
+    <header class="text-center">
+      <p class="font-script text-3xl text-[#f0d283] sm:text-4xl">Buon Natale da</p>
+    </header>
+
+    <!-- l'insegna IPM -->
+    <svg viewBox="0 0 585 270" role="img" aria-label="Insegna IPM: ogni lampadina è una luce vera"
+         class="mt-2 block w-full max-w-4xl overflow-visible">
+      <defs>
+        <linearGradient id="ipm-face" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="248">
+          <stop offset="0" stop-color="#a8283d" />
+          <stop offset=".55" stop-color="#7a1426" />
+          <stop offset="1" stop-color="#4f0b19" />
+        </linearGradient>
+        <radialGradient id="ipm-glass" cx=".35" cy=".3" r=".75">
+          <stop offset="0" stop-color="#fff" stop-opacity=".9" />
+          <stop offset=".3" stop-color="#fff" stop-opacity=".15" />
+          <stop offset="1" stop-color="#000" stop-opacity=".35" />
+        </radialGradient>
+        <filter id="ipm-bloom" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7" /></filter>
+      </defs>
+
+      @for (l of letters; track $index) {
+        <!-- profondità 3D -->
+        <path [attr.d]="l.d" transform="translate(9 11)" fill="none" stroke="#2a050d" stroke-width="56" stroke-linejoin="miter" stroke-miterlimit="1.6" />
+        <!-- bordo dorato, faccia bordeaux e scanalatura delle lampadine -->
+        <path [attr.d]="l.d" fill="none" stroke="#d4a437" stroke-width="58" stroke-linejoin="miter" stroke-miterlimit="1.6" />
+        <path [attr.d]="l.d" fill="none" stroke="url(#ipm-face)" stroke-width="51" stroke-linejoin="miter" stroke-miterlimit="1.6" />
+        <path [attr.d]="l.d" fill="none" stroke="#3d0812" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" opacity=".55" />
+      }
+
+      @for (b of bulbs(); track b.index) {
+        <g class="bulb" [class.is-on]="b.person?.on" [class.is-fx]="fxActive() && b.person?.on"
+           [style.animation-delay]="b.index * -0.17 + 's'"
+           [class.is-locked]="!b.person || !auth.canEdit(b.person.id)"
+           [attr.role]="b.person && auth.canEdit(b.person.id) ? 'button' : 'img'" [attr.tabindex]="b.person && auth.canEdit(b.person.id) ? 0 : -1"
+           [attr.aria-label]="b.person ? b.person.name + (b.person.on ? ', accesa' : ', spenta') : null"
+           (click)="toggle(b.person)" (keydown.enter)="toggle(b.person)" (keydown.space)="$event.preventDefault(); toggle(b.person)">
+          <title>{{ b.person ? '#' + b.person.led + ' · ' + b.person.name + (b.person.on ? ' · accesa' : ' · spenta') : 'nessuna luce' }}</title>
+          @if (b.person?.on) {
+            <circle [attr.cx]="b.x" [attr.cy]="b.y" r="17" [attr.fill]="b.person!.color" opacity=".8" filter="url(#ipm-bloom)" />
+          }
+          <circle [attr.cx]="b.x" [attr.cy]="b.y" r="11" fill="#2a050d" stroke="#d4a437" stroke-width="2" />
+          <circle [attr.cx]="b.x" [attr.cy]="b.y" r="8.5" [attr.fill]="b.person?.on ? b.person!.color : '#4a2a30'" />
+          <circle [attr.cx]="b.x" [attr.cy]="b.y" r="8.5" fill="url(#ipm-glass)" pointer-events="none" />
+        </g>
+      }
+    </svg>
+
+    <p class="mt-3 font-serif text-2xl font-semibold italic text-[#f6e4ad] sm:text-3xl">Buone feste in Armonia ✦ {{ year }}</p>
+
+    <!-- comandi delle luci reali: solo per chi gestisce le luci (accesso da /admin) -->
+    @if (auth.admin()) {
+      <!-- tutto su una riga; se lo schermo è stretto la barra scorre di lato invece di andare a capo -->
+      <section class="cmd-bar mt-6 flex w-full max-w-5xl flex-nowrap items-center gap-3 overflow-x-auto whitespace-nowrap rounded-2xl border border-[#d4a437]/40 bg-[#1c0a10]/80 p-3 shadow-xl shadow-black/50 backdrop-blur sm:px-5">
+        <button type="button" (click)="svc.setAll(!anyOn())" [disabled]="!svc.wsConnected()"
+                class="shrink-0 rounded-full px-5 py-2 text-sm font-bold transition active:scale-95 disabled:opacity-40"
+                [class]="anyOn() ? 'border border-[#d4a437]/60 bg-[#4f0b19] text-[#f6e4ad] hover:bg-[#6d1224]' : 'bg-linear-to-b from-[#f0d283] to-[#d4a437] text-[#2a050d] shadow-[0_0_18px_rgba(230,189,87,.5)]'">
+          {{ anyOn() ? 'Spegni l’insegna' : 'Accendi l’insegna' }}
+        </button>
+        <button type="button" (click)="settingsOpen.set(true)"
+                class="shrink-0 rounded-full border border-[#d4a437]/50 px-4 py-2 text-sm font-semibold text-[#f6e4ad] transition hover:bg-[#d4a437]/10 active:scale-95">
+          Luci &amp; effetti
+        </button>
+        <a routerLink="/admin"
+           class="shrink-0 rounded-full border border-[#d4a437]/50 px-4 py-2 text-sm font-semibold text-[#f6e4ad] transition hover:bg-[#d4a437]/10 active:scale-95">
+          Admin
+        </a>
+        <label class="flex min-w-32 flex-1 items-center gap-2 text-xs text-[#e7a3ad]">
+          ☀
+          <input type="range" min="1" max="255" [value]="svc.brightness()" [disabled]="!svc.wsConnected()"
+                 (change)="svc.setBrightness(+$any($event.target).value)"
+                 class="h-1.5 min-w-0 flex-1 cursor-pointer accent-[#d4a437] disabled:cursor-not-allowed" />
+          <span class="w-9 text-right tabular-nums">{{ percent() }}%</span>
+        </label>
+        <span class="shrink-0 text-sm"><b class="text-lg text-[#f0d283]">{{ onCount() }}</b><span class="text-[#e7a3ad]">/{{ bulbs().length }} accese</span></span>
+        @if (svc.wledUrl(); as url) {
+          <!-- collegamento al pannello del Gledopto (indirizzo configurato nel backend) -->
+          <a [href]="url" target="_blank" rel="noopener"
+             [title]="(online() ? 'Gledopto collegato' : 'Gledopto non raggiungibile') + ' · apri il pannello WLED (' + url + ')'"
+             class="flex shrink-0 items-center gap-2 rounded-full border border-[#d4a437]/50 px-3 py-1.5 text-xs font-semibold text-[#f6e4ad] transition hover:bg-[#d4a437]/10">
+            <span class="size-2.5 rounded-full" [class]="online() ? 'bg-[#7fe0a8] shadow-[0_0_8px_#7fe0a8]' : 'bg-[#c94a5c]'"></span>
+            Gledopto ↗
+          </a>
+        } @else {
+          <span class="size-2.5 rounded-full" [class]="online() ? 'bg-[#7fe0a8] shadow-[0_0_8px_#7fe0a8]' : 'bg-[#c94a5c]'"
+                [title]="online() ? 'Insegna collegata' : 'Insegna non raggiungibile'"></span>
+        }
+      </section>
+    }
+
+    <!-- trenino dei messaggi -->
+    <section class="mt-10 w-full" aria-label="Messaggi">
+      <!-- Polo Nord Express: i messaggi viaggiano come in RabbitMQ + Kafka -->
+      <app-trenino />
+
+      <!-- lascia un messaggio -->
+      @if (auth.user(); as u) {
+        <!-- l'autore è chi ha fatto l'accesso con il PIN: niente nomi inventati -->
+        <form (submit)="$event.preventDefault(); send()"
+              class="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-[#d4a437]/40 bg-[#1c0a10]/80 p-3 backdrop-blur sm:flex-row sm:items-center">
+          <span class="flex shrink-0 items-center gap-2 px-1 text-sm text-[#e7a3ad]" title="Il nome lo prendiamo dal tuo PIN">
+            <span class="grid size-8 place-items-center rounded-full bg-[#d4a437]/20 font-serif font-bold text-[#f0d283]" aria-hidden="true">{{ u.name.charAt(0) }}</span>
+            <span>da <b class="text-[#f6e4ad]">{{ u.name }}</b></span>
+          </span>
+          <div class="relative flex-1">
+            <input [value]="text()" (input)="text.set($any($event.target).value)" maxlength="140" placeholder="Scrivi un augurio da far viaggiare sul trenino…" required
+                   class="w-full rounded-xl border border-[#d4a437]/30 bg-[#2a050d]/70 py-2.5 pl-3 pr-14 text-sm text-[#fbf3d9] placeholder:text-[#e7a3ad]/60 outline-none focus:border-[#f0d283]" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tabular-nums text-[#e7a3ad]/70">{{ 140 - text().length }}</span>
+          </div>
+          <button type="submit" [disabled]="!text().trim() || sending()"
+                  class="rounded-xl bg-linear-to-b from-[#f0d283] to-[#d4a437] px-5 py-2.5 text-sm font-black text-[#2a050d] transition active:scale-95 disabled:opacity-40">
+            Fallo partire 🚂
+          </button>
+        </form>
+      } @else {
+        <p class="mx-auto mt-6 w-full max-w-3xl rounded-2xl border border-dashed border-[#d4a437]/40 bg-[#1c0a10]/80 px-4 py-3 text-center text-sm text-[#f6e4ad]">
+          🎫 Per far salire un augurio sul trenino serve il biglietto:
+          <a routerLink="/accesso" [queryParams]="{ r: 'home' }" class="font-bold text-[#f0d283] underline underline-offset-2">entra con il tuo PIN</a>.
+        </p>
+      }
+      <p class="mt-2 h-5 text-center text-sm" [class]="error() ? 'text-[#ff8a9a]' : 'text-[#f0d283]'" aria-live="polite">{{ error() || notice() }}</p>
+    </section>
+
+    <!-- la slitta: un regalo per ogni persona di IPM -->
+    <app-slitta class="mt-12 w-full" />
+
+    <!-- reparti: il festone con le palline e i cappellini (lo stesso menu delle pagine reparto) -->
+    <app-reparti-nav class="mt-8 block w-full max-w-5xl" current="home" />
+  </main>
+
+  <!-- chi sei · il tuo reparto · Esci -->
+  <app-account-chip />
+
+  <!-- il Grinch con la lista «Chi offre cosa», di lato -->
+  <app-grinch-lista />
+
+  @if (auth.admin()) {
+    <app-light-settings [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+  }
+</div>

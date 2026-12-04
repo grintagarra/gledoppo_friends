@@ -1,0 +1,25 @@
+:host { display: block; }
+.ipm { background: radial-gradient(ellipse at 50% 30%, #2c0d16 0%, #160609 55%, #0b0305 100%); font-family: var(--font-sans); }
+
+.beam { position: absolute; top: -10%; width: 38vw; height: 120%; opacity: .16; filter: blur(6px);
+        background: linear-gradient(to bottom, #f6e4ad, transparent 80%); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); }
+.beam-l { left: 2%; transform-origin: 50% 0; animation: sweep 9s ease-in-out infinite alternate; }
+.beam-r { right: 2%; transform-origin: 50% 0; animation: sweep 11s ease-in-out infinite alternate-reverse; }
+@keyframes sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+
+.bulb { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .2s ease-out; outline: none; }
+.bulb:hover, .bulb:focus-visible { transform: scale(1.25); }
+.bulb:active { transform: scale(.9); }
+/* senza PIN (o luce di un altro reparto) la lampadina si guarda soltanto */
+.bulb.is-locked { cursor: default; transform: none; }
+.is-on { animation: flicker 3s ease-in-out infinite; }
+.is-fx { animation: hue 4s linear infinite; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: .75; } 53% { opacity: 1; } }
+@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+
+/* barra comandi su una riga: scorrimento laterale discreto */
+.cmd-bar { scrollbar-width: thin; scrollbar-color: rgb(212 164 55 / .4) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .beam, .is-on, .is-fx { animation: none; }
+}
