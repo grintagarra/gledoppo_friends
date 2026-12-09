@@ -1,6 +1,5 @@
 import { EventEmitter } from 'node:events';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { readJson, writeJson } from './files.js';
 
 const PALETTE = ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#ff9f0a', '#bf5af2', '#ffffff'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -42,22 +41,24 @@ export class Store extends EventEmitter {
     this.saveTimer = null;
   }
 
+  /** Primo avvio (file assente): valori iniziali. File rovinato: errore, il backend non parte (vedi files.js). */
   async load() {
-    try {
-      const raw = await fs.readFile(this.dataFile, 'utf8');
-      this.state = JSON.parse(raw);
-      console.log(`[store] stato caricato da ${this.dataFile}`);
-      this.state.effect = { ...DEFAULT_EFFECT, ...this.state.effect };
-      this.state.people.forEach((p) => {
-        p.dept ??= DEFAULT_DEPT;
-        p.desc ??= '';
-        p.avatar ??= { ...DEFAULT_AVATAR };
-      });
-      this.fitToLedCount();
-    } catch {
+    const saved = await readJson(this.dataFile, null);
+    if (!saved) {
       console.log('[store] nessuno stato salvato, uso i valori iniziali');
       await this.save();
+      return;
     }
+    if (!Array.isArray(saved.people)) throw new Error(`${this.dataFile}: manca l'elenco delle persone, il backend non parte`);
+    this.state = saved;
+    console.log(`[store] stato caricato da ${this.dataFile}`);
+    this.state.effect = { ...DEFAULT_EFFECT, ...this.state.effect };
+    this.state.people.forEach((p) => {
+      p.dept ??= DEFAULT_DEPT;
+      p.desc ??= '';
+      p.avatar ??= { ...DEFAULT_AVATAR };
+    });
+    this.fitToLedCount();
   }
 
   /** Se LED_COUNT è cambiato rispetto allo stato salvato, tolgo i LED in più e aggiungo quelli mancanti. */
@@ -173,12 +174,22 @@ export class Store extends EventEmitter {
   changed() {
     this.emit('change', this.state);
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => this.save().catch(console.error), 500);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this.save().catch(console.error);
+    }, 500);
   }
 
   async save() {
-    await fs.mkdir(path.dirname(this.dataFile), { recursive: true });
-    await fs.writeFile(this.dataFile, JSON.stringify(this.state, null, 2));
+    await writeJson(this.dataFile, this.state);
+  }
+
+  /** salva subito un salvataggio in attesa (chiusura del backend) */
+  async flush() {
+    if (!this.saveTimer) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    await this.save();
   }
 }
 

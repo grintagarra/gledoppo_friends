@@ -20,6 +20,12 @@ export class Wled extends EventEmitter {
     this.timer = null;
   }
 
+  /** chiusura del backend: chiude il collegamento al broker */
+  close() {
+    clearTimeout(this.timer);
+    this.client?.end(true);
+  }
+
   connect() {
     this.client = mqtt.connect(this.url, this.opts);
 

@@ -139,7 +139,7 @@ la grafica è comune (`dipartimenti/reparto/`). Le lettere dell'insegna disponib
 
 ## Accesso con PIN
 
-Ogni persona (escluse le luci di scorta) ha un **PIN personale di 6 cifre**, unico: dal PIN il backend sa
+Ogni persona (escluse le luci di scorta) ha un **PIN personale di 4 cifre**, unico: dal PIN il backend sa
 chi è e di che reparto.
 
 - **Persona del reparto**: dopo il PIN si apre la pagina del **suo** reparto, qualunque QR abbia inquadrato.
@@ -176,8 +176,9 @@ I PIN non sono salvati in chiaro: il backend tiene solo un'impronta in `/app/dat
 
 ```bash
 docker compose exec backend node src/pin.js --tutti              # PIN casuale a chi non ce l'ha (es. persone nuove)
+docker compose exec backend node src/pin.js --rigenera           # PIN nuovo a TUTTI (i vecchi smettono di valere)
 docker compose exec backend node src/pin.js "Antonio"            # nuovo PIN casuale
-docker compose exec backend node src/pin.js "Antonio" 123456     # PIN scelto
+docker compose exec backend node src/pin.js "Antonio" 1234       # PIN scelto
 ```
 
 Il comando stampa `nome;reparto;pin`. Vale subito; il PIN vecchio e le sessioni aperte con quello decadono.
@@ -393,12 +394,38 @@ frontend/src/app/
 Componenti con file `.ts` / `.html` / `.scss` separati; stili con Tailwind v4. Le pagine (home, reparti, admin) usano
 tutta la larghezza dello schermo; solo i disegni (insegna, slitta) restano centrati con una larghezza massima.
 
+## Backend: affidabilità e sicurezza
+
+- **Salvataggi sicuri** (`backend/src/files.js`): ogni file in `/app/data` si scrive prima in un file temporaneo e poi
+  si sostituisce con un `rename` atomico; i salvataggi dello stesso file vanno in fila (vince sempre il più recente).
+  Un riavvio o un blackout a metà scrittura lascia il file vecchio intero, mai uno scritto a metà.
+- **File rovinato = il backend non parte**: se `state.json`, `messages.json`, `offerte.json` o `pin.json` non si
+  leggono, il backend si ferma con un messaggio chiaro invece di ripartire da «Persona 1, Persona 2…» e salvarci
+  sopra. Si ripristina da una copia (`*.bak*` nel volume o il backup qui sotto). Solo un file **assente** è un primo avvio.
+- **PIN sbagliati per telefono**: nginx passa al backend l'indirizzo vero di chi chiama (`X-Forwarded-For`, impostato
+  e non accodato, quindi non falsificabile); 5 PIN sbagliati bloccano per 5 minuti solo quel telefono, non tutti.
+- **Container**: `npm ci` (versioni esatte del lockfile), gira come utente `node` (non root), `HEALTHCHECK` su
+  `/api/health` (`docker ps` mostra `healthy`). Volume esistente passato a `node` una volta sola con
+  `docker compose run --rm --no-deps --user root backend chown -R node:node /app/data` (i volumi nuovi lo sono già).
+- **Chiusura ordinata**: a `docker compose stop/restart` il backend chiude i WebSocket, salva subito lo stato in
+  attesa ed esce (riavvio immediato invece di 10 secondi).
+- **Express 5**: gli errori delle funzioni async arrivano da soli alla gestione errori; gli errori interni (500)
+  rispondono «Errore interno del server» senza dettagli (che finiscono nei log), quelli previsti (400-429) con il motivo.
+- **Test** (`npm test`, 26): oltre alla logica, `test/http.test.js` avvia il backend vero su porta e cartella
+  temporanee e prova permessi (401/403/200), autore dei messaggi, azzeramento, blocco PIN per indirizzo, JSON sbagliato;
+  `test/files.test.js` prova salvataggi in parallelo e file rovinato.
+- **Backup completo del volume** (contiene anche `pin.json`: tenerlo riservato):
+  ```bash
+  docker compose exec -T backend tar czf - -C /app/data . > backend/data/backup-volume-$(date +%Y%m%d-%H%M).tgz
+  ```
+  Ripristino (backend fermo): `docker compose run --rm --no-deps -T backend tar xzf - -C /app/data < <file.tgz>`.
+
 ## Sviluppo in locale
 
 ```bash
 cd backend  && npm install && npm run dev     # :3000 (legge backend/.env)
 cd frontend && npm install && npm start       # :4200 (proxy verso :3000)
-cd backend  && npm test                       # test di payload WLED, PIN e «Chi offre…?»
+cd backend  && npm test                       # 26 test: logica + chiamate HTTP vere (su cartella temporanea)
 ```
 
 ## Prossimi passi possibili

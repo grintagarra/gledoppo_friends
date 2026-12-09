@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import fs from 'node:fs/promises';
 import path from 'node:path';
+import { readJson, writeJson } from './files.js';
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
@@ -16,11 +16,7 @@ export class OfferteStore extends EventEmitter {
   }
 
   async load() {
-    try {
-      this.data = JSON.parse(await fs.readFile(this.file, 'utf8'));
-    } catch {
-      this.data = {};
-    }
+    this.data = await readJson(this.file, {});
   }
 
   list() {
@@ -53,7 +49,6 @@ export class OfferteStore extends EventEmitter {
   }
 
   async save() {
-    await fs.mkdir(path.dirname(this.file), { recursive: true });
-    await fs.writeFile(this.file, JSON.stringify(this.data, null, 2));
+    await writeJson(this.file, this.data);
   }
 }

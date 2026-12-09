@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
+import { readJsonSync, writeJsonSync } from './files.js';
 
 // Accesso con PIN personale: ogni persona dell'albero ha un PIN unico; dal PIN si sa chi è e di che reparto.
 // - chiunque abbia un PIN apre la pagina del proprio reparto (dal QR code) e comanda SOLO la propria luce;
@@ -13,7 +13,7 @@ export const ADMINS = ['Jessica', 'Giuseppe B.', 'Macwell', 'Victor'];
 const TOKEN_DAYS = 30;
 const MAX_FAILS = 5;            // PIN sbagliati per indirizzo IP…
 const LOCK_MS = 5 * 60 * 1000;  // …prima di 5 minuti di blocco
-const PIN = /^\d{6}$/;
+const PIN = /^\d{4}$/;
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
@@ -27,12 +27,8 @@ export class Auth {
   }
 
   read() {
-    let data = {};
-    try {
-      data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
-    } catch {
-      /* primo avvio: file creato sotto */
-    }
+    // primo avvio: file creato sotto; file rovinato: errore (non si rigenera il segreto sopra i PIN veri)
+    let data = readJsonSync(this.file, {});
     if (!data.secret || !data.pins) {
       data = { secret: data.secret ?? crypto.randomBytes(32).toString('hex'), pins: data.pins ?? {} };
       this.write(data);
@@ -43,16 +39,15 @@ export class Auth {
   /** rilegge il file: un PIN appena impostato con pin.js vale subito */
   reload() {
     try {
-      const data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
-      if (data.secret && data.pins) this.data = data;
+      const data = readJsonSync(this.file, null);
+      if (data?.secret && data.pins) this.data = data;
     } catch {
       /* resta quello in memoria */
     }
   }
 
   write(data) {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    fs.writeFileSync(this.file, JSON.stringify(data, null, 2), { mode: 0o600 });
+    writeJsonSync(this.file, data, { mode: 0o600 });
   }
 
   digest(pin) {
@@ -68,10 +63,10 @@ export class Auth {
   setPin(id, pin) {
     const taken = (p) => this.data.pins[this.digest(p)] !== undefined && this.data.pins[this.digest(p)] !== id;
     if (pin === undefined) {
-      do pin = String(crypto.randomInt(100000, 1000000));
+      do pin = String(crypto.randomInt(1000, 10000));
       while (taken(pin));
     }
-    if (!PIN.test(pin)) throw new Error('Il PIN deve avere 6 cifre');
+    if (!PIN.test(pin)) throw new Error('Il PIN deve avere 4 cifre');
     if (taken(pin)) throw new Error('PIN già usato da un’altra persona');
     for (const [d, owner] of Object.entries(this.data.pins)) if (owner === id) delete this.data.pins[d];
     this.data.pins[this.digest(pin)] = id;

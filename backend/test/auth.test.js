@@ -14,12 +14,12 @@ const tmp = () => new Auth({ dataFile: path.join(fs.mkdtempSync(path.join(os.tmp
 
 test('il PIN dice chi è e di che reparto; gli ADMINS sono amministratori', () => {
   const a = tmp();
-  a.setPin(2, '222222');
-  a.setPin(1, '111111');
-  const s = a.login('222222', 'ip');
+  a.setPin(2, '2222');
+  a.setPin(1, '1111');
+  const s = a.login('2222', 'ip');
   assert.deepEqual([s.name, s.dept, s.admin], ['Antonio', 'it', false]);
   assert.equal(a.verify(s.token).name, 'Antonio');
-  assert.equal(a.login('111111', 'ip').admin, true);
+  assert.equal(a.login('1111', 'ip').admin, true);
 });
 
 test('solo la propria luce; gli amministratori tutte', () => {
@@ -33,28 +33,28 @@ test('solo la propria luce; gli amministratori tutte', () => {
 
 test('PIN unici; PIN sbagliato o token alterato rifiutati; cambiando PIN le sessioni vecchie decadono', () => {
   const a = tmp();
-  a.setPin(1, '123456');
-  assert.throws(() => a.setPin(2, '123456'), /già usato/);
-  assert.throws(() => a.setPin(2, '12'), /6 cifre/);
-  assert.throws(() => a.login('654321', 'x'), { status: 401 });
-  const { token } = a.login('123456', 'y');
+  a.setPin(1, '1234');
+  assert.throws(() => a.setPin(2, '1234'), /già usato/);
+  assert.throws(() => a.setPin(2, '12'), /4 cifre/);
+  assert.throws(() => a.login('4321', 'x'), { status: 401 });
+  const { token } = a.login('1234', 'y');
   assert.equal(a.verify(token.slice(0, -2) + 'xx'), null);
-  a.setPin(1, '999999');
+  a.setPin(1, '9999');
   assert.equal(a.verify(token), null);
-  assert.throws(() => a.login('123456', 'y'), { status: 401 });
+  assert.throws(() => a.login('1234', 'y'), { status: 401 });
 });
 
 test('PIN casuali tutti diversi', () => {
   const a = tmp();
   const pins = people.map((p) => a.setPin(p.id));
   assert.equal(new Set(pins).size, pins.length);
-  pins.forEach((pin) => assert.match(pin, /^\d{6}$/));
+  pins.forEach((pin) => assert.match(pin, /^\d{4}$/));
 });
 
 test('5 PIN sbagliati -> blocco temporaneo per quell’indirizzo', () => {
   const a = tmp();
-  a.setPin(3, '333333');
-  for (let i = 0; i < 5; i++) assert.throws(() => a.login('000000', 'ip'), { status: 401 });
-  assert.throws(() => a.login('333333', 'ip'), { status: 429 });
-  assert.equal(a.login('333333', 'altro').name, 'Roberta');
+  a.setPin(3, '3333');
+  for (let i = 0; i < 5; i++) assert.throws(() => a.login('0000', 'ip'), { status: 401 });
+  assert.throws(() => a.login('3333', 'ip'), { status: 429 });
+  assert.equal(a.login('3333', 'altro').name, 'Roberta');
 });

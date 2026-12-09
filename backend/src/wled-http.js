@@ -33,7 +33,13 @@ export class WledHttp extends EventEmitter {
       }
     };
     check();
-    setInterval(check, 5000);
+    this.checker = setInterval(check, 5000);
+  }
+
+  /** chiusura del backend: ferma il controllo periodico */
+  close() {
+    clearInterval(this.checker);
+    clearTimeout(this.timer);
   }
 
   status() {

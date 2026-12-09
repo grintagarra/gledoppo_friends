@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
-import fs from 'node:fs/promises';
 import path from 'node:path';
+import { readJson, writeJson } from './files.js';
 import { grinchify } from './profanity.js';
 
 const MAX_KEPT = 50;      // tengo solo gli ultimi messaggi
@@ -17,12 +17,8 @@ export class MessageStore extends EventEmitter {
   }
 
   async load() {
-    try {
-      this.messages = JSON.parse(await fs.readFile(this.file, 'utf8'));
-      this.nextId = Math.max(0, ...this.messages.map((m) => m.id)) + 1;
-    } catch {
-      this.messages = [];
-    }
+    this.messages = await readJson(this.file, []);
+    this.nextId = Math.max(0, ...this.messages.map((m) => m.id)) + 1;
   }
 
   /** i messaggi come si mostrano: con una parolaccia tutto il messaggio è coperto di # e l'autore è un Grinch
@@ -47,10 +43,7 @@ export class MessageStore extends EventEmitter {
   /** Azzera la bacheca (solo amministratori). Prima tiene una copia in messages.json.bak; restituisce quanti erano. */
   async clear() {
     const n = this.messages.length;
-    if (n) {
-      await fs.mkdir(path.dirname(this.file), { recursive: true });
-      await fs.writeFile(`${this.file}.bak`, JSON.stringify(this.messages, null, 2));
-    }
+    if (n) await writeJson(`${this.file}.bak`, this.messages);
     this.messages = [];
     await this.save();
     this.emit('change', this.list());
@@ -58,8 +51,7 @@ export class MessageStore extends EventEmitter {
   }
 
   async save() {
-    await fs.mkdir(path.dirname(this.file), { recursive: true });
-    await fs.writeFile(this.file, JSON.stringify(this.messages, null, 2));
+    await writeJson(this.file, this.messages);
   }
 }
 

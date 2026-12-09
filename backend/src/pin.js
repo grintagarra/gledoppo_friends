@@ -1,7 +1,8 @@
 // PIN personali per aprire la pagina del proprio reparto (e, per ADMINS, il pannello luci).
 //   docker compose exec backend node src/pin.js --tutti            → PIN casuale a chi non ce l'ha (luci di scorta escluse)
+//   docker compose exec backend node src/pin.js --rigenera         → nuovo PIN casuale a TUTTI (i vecchi smettono di valere)
 //   docker compose exec backend node src/pin.js "Victor"           → nuovo PIN casuale a Victor (quello vecchio smette di valere)
-//   docker compose exec backend node src/pin.js "Victor" 123456    → PIN scelto
+//   docker compose exec backend node src/pin.js "Victor" 1234      → PIN scelto
 // Stampa nome;reparto;PIN (CSV). I PIN non sono salvati in chiaro: conservare l'elenco stampato.
 // Vale subito, senza riavviare il backend.
 import { config } from './config.js';
@@ -15,11 +16,13 @@ const people = store.get().people.filter((p) => p.dept !== 'scorta');
 const [who, pin] = process.argv.slice(2);
 
 if (!who) {
-  console.log('Uso: node src/pin.js --tutti  |  node src/pin.js "<nome>" [pin a 6 cifre]');
+  console.log('Uso: node src/pin.js --tutti | --rigenera | "<nome>" [pin a 4 cifre]');
   process.exit(1);
 }
 let targets;
-if (who === '--tutti') {
+if (who === '--rigenera') {
+  targets = people; // a tutti un PIN nuovo: i vecchi smettono di valere
+} else if (who === '--tutti') {
   const has = auth.withPin();
   targets = people.filter((p) => !has.has(p.id));
 } else {

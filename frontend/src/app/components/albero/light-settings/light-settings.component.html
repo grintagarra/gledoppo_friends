@@ -39,12 +39,12 @@
           </p>
           <label class="flex flex-col gap-1.5 font-mono text-[11px] uppercase tracking-widest text-alpine-300">
             pin
-            <input #pinInput type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" [value]="pin()"
+            <input #pinInput type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" [value]="pin()"
                    (input)="typePin(pinInput)"
                    class="rounded-lg border border-gold-400/30 bg-alpine-950 px-3 py-2.5 text-center text-2xl tracking-[.5em] text-gold-100 focus:border-gold-300 focus:outline-none" />
           </label>
           @if (pinError()) { <p class="text-sm text-red-300" role="alert">{{ pinError() }}</p> }
-          <button type="submit" [disabled]="pin().length !== 6 || checking()"
+          <button type="submit" [disabled]="pin().length !== 4 || checking()"
                   class="rounded-lg bg-linear-to-b from-gold-300 to-gold-500 px-4 py-2.5 font-mono text-sm font-semibold text-burgundy-950 transition hover:from-gold-200 active:scale-95 disabled:opacity-40">
             {{ checking() ? 'verifica…' : 'entra' }}
           </button>

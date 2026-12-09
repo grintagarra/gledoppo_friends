@@ -20,7 +20,7 @@ export class AccessoComponent {
   readonly r = input<string>('');
 
   readonly keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
-  readonly slots = [0, 1, 2, 3, 4, 5];
+  readonly slots = [0, 1, 2, 3];
   readonly pin = signal('');
   readonly error = signal('');
   readonly checking = signal(false);
@@ -37,8 +37,8 @@ export class AccessoComponent {
     if (this.checking() || this.welcome()) return;
     this.error.set('');
     if (k === '⌫') this.pin.update((p) => p.slice(0, -1));
-    else if (/^\d$/.test(k) && this.pin().length < 6) this.pin.update((p) => p + k);
-    if (this.pin().length === 6) this.submit();
+    else if (/^\d$/.test(k) && this.pin().length < 4) this.pin.update((p) => p + k);
+    if (this.pin().length === 4) this.submit();
   }
 
   /** tastiera fisica */

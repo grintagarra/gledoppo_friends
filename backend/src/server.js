@@ -23,7 +23,9 @@ console.log(`[wled] collegamento ${config.wledHttp ? `HTTP diretto a ${config.wl
 wled.connect();
 
 const app = express();
-app.set('trust proxy', 'loopback, uniquelocal'); // IP vero del client dietro nginx (per il blocco dei tentativi)
+// IP vero del client dietro nginx (X-Forwarded-For impostato da nginx.conf), per il blocco dei PIN sbagliati.
+// Ci si fida solo dei proxy su rete locale/docker: un client esterno non può falsificarlo.
+app.set('trust proxy', 'loopback, uniquelocal');
 app.use(express.json());
 
 const snapshot = () => ({ ...store.get(), device: wled.status() });
@@ -85,23 +87,21 @@ app.get('/api/effects', async (_req, res) => {
 // bacheca messaggi (template IPM)
 app.get('/api/messages', (_req, res) => res.json(messages.list()));
 // scrivere sul trenino: serve il PIN, e l'autore è chi ha fatto l'accesso (il nome nel body viene ignorato)
-app.delete('/api/messages', auth.admin, async (_req, res, next) => {
-  try {
-    res.json(await messages.clear());
-  } catch (err) {
-    next(err);
-  }
-});
+// Express 5: gli errori delle funzioni async arrivano da soli alla gestione errori qui sotto
+app.delete('/api/messages', auth.admin, async (_req, res) => res.json(await messages.clear()));
 app.post('/api/messages', auth.required, (req, res) => res.status(201).json(messages.add({ text: req.body?.text, author: req.user.name })));
 
 // «Chi offre…?»: vincitori di ogni reparto (tabellone della home) ed estrazione fatta dal server
 app.get('/api/offerte', (_req, res) => res.json(offerte.list()));
 app.post('/api/offerte/:dept', auth.required, (req, res) => res.json(offerte.spin(req.params.dept, req.user, store.get().people)));
-app.delete('/api/offerte/:dept?', auth.admin, (req, res) => res.json(offerte.reset(req.params.dept)));
+app.delete('/api/offerte{/:dept}', auth.admin, (req, res) => res.json(offerte.reset(req.params.dept)));
 
 // gestione errori centralizzata
 app.use((err, _req, res, _next) => {
-  res.status(err.status ?? 500).json({ error: err.message });
+  const status = err.status ?? err.statusCode ?? 500;
+  if (status >= 500) console.error('[http]', err);
+  // gli errori interni non mostrano dettagli al browser; quelli previsti (400/401/403/404/429) sì
+  res.status(status).json({ error: status >= 500 ? 'Errore interno del server' : err.message });
 });
 
 const server = http.createServer(app);
@@ -130,3 +130,25 @@ wled.on('status', (device) => broadcast({ type: 'device', data: device }));
 wled.publish(store.get());
 
 server.listen(config.port, () => console.log(`[http] backend su :${config.port}`));
+
+// Chiusura ordinata (docker compose stop/restart manda SIGTERM): niente più richieste nuove,
+// si salva lo stato in attesa e si esce subito invece di farsi uccidere dopo 10 secondi.
+let closing = false;
+async function shutdown(signal) {
+  if (closing) return;
+  closing = true;
+  console.log(`[http] ${signal}: chiudo`);
+  const force = setTimeout(() => process.exit(1), 5000);
+  force.unref();
+  try {
+    wss.clients.forEach((c) => c.close(1001, 'riavvio'));
+    await new Promise((r) => server.close(r));
+    await store.flush();
+    wled.close?.();
+  } catch (err) {
+    console.error('[http] errore in chiusura', err);
+  }
+  process.exit(0);
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

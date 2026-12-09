@@ -83,7 +83,7 @@ export class LightSettingsComponent {
   }
 
   login() {
-    if (this.pin().length !== 6 || this.checking()) return;
+    if (this.pin().length !== 4 || this.checking()) return;
     this.checking.set(true);
     this.auth.login(this.pin()).subscribe({
       next: () => {
