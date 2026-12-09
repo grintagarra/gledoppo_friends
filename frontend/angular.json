@@ -24,7 +24,7 @@
             "styles": ["src/styles.css"]
           },
           "configurations": {
-            "production": { "outputHashing": "all" },
+            "production": { "outputHashing": "all", "optimization": { "scripts": true, "styles": true, "fonts": { "inline": false } } },
             "development": { "optimization": false, "sourceMap": true }
           },
           "defaultConfiguration": "production"

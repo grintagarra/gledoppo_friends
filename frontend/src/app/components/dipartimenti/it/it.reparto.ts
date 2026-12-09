@@ -33,7 +33,7 @@ export const IT: Reparto = {
     'Macwell': { classe: 'Ingegnere della Slitta IFC', power: 'Ogni sensore della slitta ha il suo GUID: nessuna renna si perde', weakness: 'Il file IFC da 2 GB aperto la notte di Natale' },
     'Giuseppe B.': { classe: 'Paladino di Java', power: 'Trasforma il caffè in Java, e il Java in regali', weakness: '«E se lo riscrivessimo in JavaScript?»' },
     'Victor': { classe: 'Architetto dei Flussi', power: 'Disegna un processo alla lavagna e il giorno dopo funziona davvero', weakness: 'I pennarelli della lavagna che non scrivono' },
-    'Jessica': { classe: 'Thor di Tailwind', power: 'Un colpo di martello e anche la pagina più disordinata torna in ordine', weakness: '«Spostalo di un pixel, tanto non si vede»' },
+    'Jessica': { classe: 'Tempesta Multi-thread', power: 'Un colpo di martello e anche la pagina più disordinata torna in ordine', weakness: '«Spostalo di un pixel, tanto non si vede»' },
     'Antonio': { classe: 'Stratega delle Priorità', power: 'Trasforma il caos in una to-do list ordinata', weakness: 'Le richieste «per ieri»' },
     'Harold': { classe: 'Guardiano dell’Igiene', power: 'Igienizza tutto il laboratorio in un giro di slitta', weakness: 'Le tastiere condivise' },
     'Giuseppe P.': { classe: 'Domatore di LLM', power: 'Fa dire «grazie» anche al chatbot più testardo', weakness: 'Le allucinazioni (dei modelli, si spera)' },

@@ -7,7 +7,7 @@ import { Person } from '../../../core/models';
 // Ogni pallina è una luce reale: la pallina k corrisponde al LED k della striscia.
 // Le righe sono più lunghe in basso così la distanza tra le palline resta simile.
 const ROOT = { x: 200, y: 66 };
-const ROWS = [2, 5, 7, 10, 12, 14]; // 50 palline
+const ROWS = [2, 3, 5, 6, 7, 9]; // 32 palline: una per persona (le scorta non vanno sull'albero IPM)
 const LEVEL_GAP = 62;
 const HALF_WIDTH = 184;        // mezza larghezza dell'ultimo livello
 const R = 10;                  // raggio delle palline
@@ -42,9 +42,9 @@ export class XmasTreeComponent {
   readonly dept = input<string>();
 
   readonly fxActive = computed(() => this.svc.effect().fx > 0);
-  /** Pallina k ↔ persona sul LED k */
+  /** Pallina k ↔ k-esima persona (in ordine di LED). Le luci di scorta non vanno sull'albero IPM. */
   readonly baubles = computed(() => {
-    const people = this.svc.byLed();
+    const people = this.svc.byLed().filter((p) => p.dept !== 'scorta');
     const dept = this.dept();
     return this.slots.map((s) => {
       const person = people[s.index] as Person | undefined;

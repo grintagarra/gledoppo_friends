@@ -16,6 +16,17 @@ export const DEPARTMENTS: Department[] = [
 // Luci non assegnate a nessuna persona (le "Stelline"): non è un reparto, quindi niente pagina né QR code
 export const SCORTA: Department = { slug: 'scorta', name: 'Luci di scorta' };
 
+// Colore principale di ogni reparto: usato sia per il pacco regalo della slitta (box) sia per la
+// pallina del reparto nel menu, così regalo e pallina hanno sempre lo stesso colore.
+export const DEPT_COLOR: Record<string, string> = {
+  it: '#c0273d',
+  'mkt-qa': '#1f8a5b',
+  'area-tecnica': '#2563b0',
+  gare: '#e0a526',
+  amministrazione: '#8e44ad',
+  owner: '#f3efe4',
+};
+
 // Icone (tracciati SVG 24x24, stile linea) per ogni reparto
 export const DEPARTMENT_ICONS: Record<string, string[]> = {
   it: ['M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 21h8', 'M12 17v4'],

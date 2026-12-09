@@ -13,7 +13,7 @@ import { AccountChipComponent } from '../../shared/account-chip/account-chip.com
 import { TreninoComponent } from '../trenino/trenino.component';
 
 // Home "IPM": al posto dell'albero le lettere aziendali in stile insegna da luna park, color bordeaux.
-// Sulle lettere ci sono 32 lampadine: la lampadina k corrisponde al LED k della striscia.
+// Sulle lettere ci sono 32 lampadine: una per persona (scorta escluse), in ordine di LED.
 
 // linea centrale di ogni lettera (la stessa usata per disegnarla) e quante lampadine porta
 const LETTERS: { d: string; pts: Pt[]; bulbs: number }[] = [
@@ -66,9 +66,9 @@ export class HomeIpmComponent {
   readonly auth = inject(AuthService);
   readonly online = computed(() => this.svc.wsConnected() && !!this.svc.device()?.device);
   readonly fxActive = computed(() => this.svc.effect().fx > 0);
-  /** Lampadina k ↔ persona sul LED k (solo i primi 32 LED) */
+  /** Lampadina k ↔ k-esima persona (in ordine di LED). Le luci di scorta non vanno sull'insegna IPM. */
   readonly bulbs = computed(() => {
-    const people = this.svc.byLed();
+    const people = this.svc.byLed().filter((p) => p.dept !== 'scorta');
     return BULBS.map((b) => ({ ...b, person: people[b.index] as Person | undefined }));
   });
 

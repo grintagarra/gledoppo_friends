@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { DEPARTMENTS } from '../../../core/departments';
+import { DEPARTMENTS, DEPT_COLOR } from '../../../core/departments';
 import { LightsService } from '../../../core/lights.service';
 import { Person } from '../../../core/models';
 import { REPARTI } from '../../dipartimenti/reparti';
@@ -8,12 +8,12 @@ import { AvatarComponent } from '../../shared/avatar/avatar.component';
 
 /** carta da regalo e nastro per reparto */
 const WRAP: Record<string, { box: string; lid: string; ribbon: string }> = {
-  it: { box: '#c0273d', lid: '#a11f33', ribbon: '#f0d283' },
-  'mkt-qa': { box: '#1f8a5b', lid: '#17704a', ribbon: '#f0d283' },
-  'area-tecnica': { box: '#2563b0', lid: '#1d4f8f', ribbon: '#f6e4ad' },
-  gare: { box: '#e0a526', lid: '#c48d1a', ribbon: '#a8283d' },
-  amministrazione: { box: '#8e44ad', lid: '#763890', ribbon: '#f6e4ad' },
-  owner: { box: '#f3efe4', lid: '#ddd6c4', ribbon: '#c0273d' },
+  it: { box: DEPT_COLOR['it'], lid: '#a11f33', ribbon: '#f0d283' },
+  'mkt-qa': { box: DEPT_COLOR['mkt-qa'], lid: '#17704a', ribbon: '#f0d283' },
+  'area-tecnica': { box: DEPT_COLOR['area-tecnica'], lid: '#1d4f8f', ribbon: '#f6e4ad' },
+  gare: { box: DEPT_COLOR['gare'], lid: '#c48d1a', ribbon: '#a8283d' },
+  amministrazione: { box: DEPT_COLOR['amministrazione'], lid: '#763890', ribbon: '#f6e4ad' },
+  owner: { box: DEPT_COLOR['owner'], lid: '#ddd6c4', ribbon: '#c0273d' },
 };
 
 /** scia di polvere di stelle dietro la slitta */
@@ -150,22 +150,24 @@ export class SlittaComponent {
     );
   }
 
-  /** i regali, in ordine di reparto e poi di LED */
+  /** i regali, in ordine ascendente di LED (scorta escluse) */
   readonly regali = computed<Regalo[]>(() => {
-    const people = this.svc.byLed();
-    return DEPARTMENTS.flatMap((d) => {
-      const r = REPARTI.find((x) => x.slug === d.slug);
-      return people
-        .filter((p) => p.dept === d.slug)
-        .map((person) => ({
+    return this.svc
+      .byLed() // già ordinate per LED crescente
+      .filter((p) => p.dept !== 'scorta')
+      .map((person) => {
+        const d = DEPARTMENTS.find((x) => x.slug === person.dept);
+        const r = REPARTI.find((x) => x.slug === person.dept);
+        const deptName = d?.name ?? person.dept;
+        return {
           person,
-          dept: d.slug,
-          deptName: d.name,
-          pass: r?.pass ?? d.name,
-          profile: r?.profili[person.name] ?? r?.profiloBase ?? { classe: d.name, power: '', weakness: '' },
-          wrap: WRAP[d.slug] ?? WRAP['it'],
-        }));
-    });
+          dept: person.dept,
+          deptName,
+          pass: r?.pass ?? deptName,
+          profile: r?.profili[person.name] ?? r?.profiloBase ?? { classe: deptName, power: '', weakness: '' },
+          wrap: WRAP[person.dept] ?? WRAP['it'],
+        };
+      });
   });
   readonly legenda = DEPARTMENTS.map((d) => ({ ...d, wrap: WRAP[d.slug] }));
   readonly trail = TRAIL;

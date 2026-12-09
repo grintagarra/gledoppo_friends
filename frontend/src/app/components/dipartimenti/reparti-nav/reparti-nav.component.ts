@@ -1,18 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DEPARTMENTS } from '../../../core/departments';
+import { DEPARTMENTS, DEPT_COLOR } from '../../../core/departments';
 import { LightsService } from '../../../core/lights.service';
 import { DEPT_HAT, DeptHat, DeptHatComponent } from '../../shared/dept-hat/dept-hat.component';
-
-/** colore della pallina di ogni reparto (in contrasto con il suo cappellino) */
-const BAUBLE: Record<string, string> = {
-  it: '#6b3fa0',
-  'mkt-qa': '#b3203a',
-  'area-tecnica': '#1f7a4d',
-  gare: '#2b5fb3',
-  amministrazione: '#8d99a6',
-  owner: '#c99a2e',
-};
 
 interface Pallina {
   slug: string;
@@ -50,12 +40,15 @@ export class RepartiNavComponent {
       slug: '', name: 'IPM', link: '/', color: '#8e1b31', hat: null,
       on: this.svc.onCount(), total: people.length,
     };
+    // stesso ordine dei regali della slitta: per LED crescente (dal LED più basso di ogni reparto)
+    const minLed = (slug: string) => Math.min(Infinity, ...people.filter((p) => p.dept === slug).map((p) => p.led));
+    const depts = [...DEPARTMENTS].sort((a, b) => minLed(a.slug) - minLed(b.slug));
     return [
       ipm,
-      ...DEPARTMENTS.map((d) => {
+      ...depts.map((d) => {
         const team = people.filter((p) => p.dept === d.slug);
         return {
-          slug: d.slug, name: d.name, link: '/' + d.slug, color: BAUBLE[d.slug] ?? '#a8283d', hat: DEPT_HAT[d.slug] ?? null,
+          slug: d.slug, name: d.name, link: '/' + d.slug, color: DEPT_COLOR[d.slug] ?? '#a8283d', hat: DEPT_HAT[d.slug] ?? null,
           on: team.filter((p) => p.on).length, total: team.length,
         };
       }),

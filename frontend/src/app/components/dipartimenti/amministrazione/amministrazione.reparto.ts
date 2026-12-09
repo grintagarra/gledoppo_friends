@@ -31,7 +31,7 @@ export const AMMINISTRAZIONE: Reparto = {
   },
   profili: {
     'Francesca S.': { classe: 'COO del Polo Nord', power: 'Vede tutto: si accorge che manca un fiocco prima che la slitta parta', weakness: '«Tanto è una cosa veloce» detto alle 17:59' },
-    'Maurizio': { classe: 'Contabile delle Liste', power: 'Sa a memoria la password del Wi-Fi del Polo Nord (e chi l’ha cambiata)', weakness: 'I fogli Excel con le formule rotte' },
+    'Maurizio': { classe: 'Guardiano dell’IT e della Posta', power: 'Sa a memoria la password del Wi-Fi del Polo Nord (e chi l’ha cambiata)', weakness: 'I fogli Excel con le formule rotte' },
   },
   profiloBase: { classe: 'Eroe dei Conti', power: 'Fa quadrare anche il bilancio delle renne', weakness: 'Le note spese senza scontrino' },
 };
