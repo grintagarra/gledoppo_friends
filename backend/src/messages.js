@@ -21,10 +21,14 @@ export class MessageStore extends EventEmitter {
     this.nextId = Math.max(0, ...this.messages.map((m) => m.id)) + 1;
   }
 
-  /** i messaggi come si mostrano: con una parolaccia tutto il messaggio è coperto di # e l'autore è un Grinch
-   *  (vale anche per i messaggi scritti prima del filtro) */
+  /** i messaggi come si mostrano: con una parolaccia tutto il messaggio è coperto di # e l'autore è un Grinch.
+   *  I nuovi si salvano già coperti e con grinch:true: quel flag va tenuto (rifare grinchify sul testo già
+   *  pieno di # non troverebbe più nulla). I messaggi scritti prima del filtro, invece, si coprono qui. */
   list() {
-    return this.messages.map((m) => ({ ...m, ...grinchify(m.text) }));
+    return this.messages.map((m) => {
+      const g = grinchify(m.text);
+      return { ...m, text: g.text, grinch: m.grinch || g.grinch };
+    });
   }
 
   add({ author, text } = {}) {

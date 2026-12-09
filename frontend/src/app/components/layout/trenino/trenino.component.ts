@@ -36,8 +36,9 @@ export const STEPS = [
 const SHOWN = 20;
 const MIN_ITEMS = 6;
 const STEP_MS = 1100;
-/** quanto resta parcheggiato in evidenza il vagone appena schiantato */
+/** quanto resta parcheggiato in evidenza il vagone appena schiantato (il Grinch, con l'allarme, resta di più) */
 const CRASH_MS = 7000;
+const CRASH_GRINCH_MS = 12000;
 
 /** neve e scintille che schizzano nello schianto */
 const SPLASH = Array.from({ length: 12 }, (_, k) => {
@@ -124,7 +125,7 @@ export class TreninoComponent {
           timers.length = 0;
           this.travelling.set(last);
           this.crash.set(last);
-          timers.push(setTimeout(() => this.crash.update((c) => (c?.id === last.id ? null : c)), CRASH_MS));
+          timers.push(setTimeout(() => this.crash.update((c) => (c?.id === last.id ? null : c)), last.grinch ? CRASH_GRINCH_MS : CRASH_MS));
           for (let s = 0; s < STEPS.length; s++) timers.push(setTimeout(() => this.step.set(s), s * STEP_MS));
           timers.push(setTimeout(() => (this.travelling.set(null), this.step.set(null)), STEPS.length * STEP_MS + 3500));
         }
