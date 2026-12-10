@@ -1,23 +1,27 @@
 [
   {
-    "name": "Martina A.",
-    "dept": "mkt-qa",
+    "name": "Lorenzo",
+    "dept": "owner",
     "avatar": {
-      "kind": "donna",
-      "acc": "occhiali"
+      "kind": "uomo",
+      "acc": "",
+      "hair": "biondi"
     },
-    "desc": "Ha certificato ISO 9001 anche la slitta di Babbo Natale: ora le renne compilano il modulo di non conformità."
+    "desc": "Il Babbo Natale dell'azienda: cerca di mettere d'accordo elfi, renne e perfino il Grinch."
   },
   {
-    "name": "Irene",
-    "dept": "mkt-qa",
+    "name": "Silvia",
+    "dept": "owner",
     "avatar": {
       "kind": "donna",
-      "acc": "sciarpa",
-      "eyes": "verdi"
+      "acc": "corona",
+      "hair": "biondi"
     },
-    "desc": "Inventa campagne con più fantasia di un elfo creativo e intanto fa HR: ha già fatto il colloquio a tutte le renne."
+    "desc": "Guardiana del budget: anche Babbo Natale deve presentarle tre preventivi prima di comprare i regali."
   },
+  null,
+  null,
+  null,
   {
     "name": "Francesca S.",
     "dept": "amministrazione",
@@ -26,7 +30,7 @@
       "acc": "sciarpa",
       "hair": "biondi"
     },
-    "desc": "COO del Polo Nord: sa quante renne sono in volo, quanti pacchi mancano e chi ha mangiato l'ultimo biscotto. Non le scappa nulla, nemmeno Babbo Natale."
+    "desc": "COO del Polo Nord: sa quante renne volano e quanti pacchi mancano. Non le scappa nulla."
   },
   {
     "name": "Maurizio",
@@ -35,45 +39,11 @@
       "kind": "uomo",
       "acc": "occhiali"
     },
-    "desc": "Gestisce l'IT come Babbo Natale la lista dei buoni: tutto su un foglio, controllato due volte."
+    "desc": "Gestisce l'IT e i server di posta: ogni letterina per Babbo Natale arriva, niente spam."
   },
-  {
-    "name": "Francesca B.",
-    "dept": "gare",
-    "avatar": {
-      "kind": "donna",
-      "acc": "sciarpa",
-      "hair": "biondi"
-    },
-    "desc": "Prepara un'offerta di gara più in fretta di quanto Babbo Natale incarti un regalo."
-  },
-  {
-    "name": "Martina C.",
-    "dept": "gare",
-    "avatar": {
-      "kind": "donna",
-      "acc": ""
-    },
-    "desc": "Non perde una scadenza nemmeno la notte di Natale: il calendario dell'Avvento è il suo cronoprogramma."
-  },
-  {
-    "name": "Roberta",
-    "dept": "gare",
-    "avatar": {
-      "kind": "donna",
-      "acc": "sciarpa"
-    },
-    "desc": "Controlla la documentazione come un elfo controlla la lista dei buoni e dei cattivi: due volte, minimo."
-  },
-  {
-    "name": "Maria",
-    "dept": "gare",
-    "avatar": {
-      "kind": "donna",
-      "acc": ""
-    },
-    "desc": "Raccoglie requisiti e allegati come le renne raccolgono il fieno: instancabile, anche sotto la neve."
-  },
+  null,
+  null,
+  null,
   {
     "name": "Macwell",
     "dept": "it",
@@ -91,7 +61,7 @@
       "kind": "uomo",
       "acc": "occhiali"
     },
-    "desc": "Java Master del Polo Nord: compila la lista dei regali in un solo build, senza NullPointerException e senza nemmeno un elfo in debug."
+    "desc": "I microservizi sono i suoi elfi: ognuno fa un pezzo, poi la build compila il Natale!"
   },
   {
     "name": "Victor",
@@ -110,7 +80,7 @@
       "kind": "donna",
       "acc": ""
     },
-    "desc": "Usa Tailwind come Thor il martello: un colpo e il sito brilla. Solo lei sa sollevarlo."
+    "desc": "È la tempesta dell'IT: un fulmine rimette tutto a posto, multi-thread su mille regali."
   },
   {
     "name": "Antonio",
@@ -168,6 +138,71 @@
     },
     "desc": "Tiene accesi i server del Polo Nord (e altro): uptime al 100% anche a meno trenta."
   },
+  null,
+  null,
+  null,
+  {
+    "name": "Martina A.",
+    "dept": "mkt-qa",
+    "avatar": {
+      "kind": "donna",
+      "acc": "occhiali"
+    },
+    "desc": "Ha certificato ISO 9001 anche la slitta: ora le renne compilano i moduli di non conformità."
+  },
+  {
+    "name": "Irene",
+    "dept": "mkt-qa",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa",
+      "eyes": "verdi"
+    },
+    "desc": "Inventa campagne con più fantasia di un elfo creativo e intanto fa HR: ha già fatto il colloquio a tutte le renne."
+  },
+  null,
+  null,
+  null,
+  {
+    "name": "Francesca B.",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa",
+      "hair": "biondi"
+    },
+    "desc": "Prepara un'offerta di gara più in fretta di quanto Babbo Natale incarti un regalo."
+  },
+  {
+    "name": "Martina C.",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": ""
+    },
+    "desc": "Non perde una scadenza nemmeno la notte di Natale: il calendario dell'Avvento è il suo cronoprogramma."
+  },
+  {
+    "name": "Roberta",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": "sciarpa"
+    },
+    "desc": "Controlla la documentazione come un elfo controlla la lista dei buoni e dei cattivi: due volte, minimo."
+  },
+  {
+    "name": "Maria",
+    "dept": "gare",
+    "avatar": {
+      "kind": "donna",
+      "acc": ""
+    },
+    "desc": "Raccoglie requisiti e allegati come le renne raccolgono il fieno: instancabile, anche sotto la neve."
+  },
+  null,
+  null,
+  null,
   {
     "name": "Alessandro D.",
     "dept": "area-tecnica",
@@ -229,7 +264,7 @@
       "kind": "donna",
       "acc": "occhiali"
     },
-    "desc": "Trasforma ogni schizzo in un modello 3D più ordinato del magazzino giocattoli."
+    "desc": "Disegna i modelli 3D in BIM del Polo Nord, con ordine e precisione."
   },
   {
     "name": "Paolo",
@@ -238,7 +273,7 @@
       "kind": "uomo",
       "acc": "casco"
     },
-    "desc": "Il suo LOD è così alto che nel modello si vedono anche i fiocchi di neve."
+    "desc": "Pensa lui al vino e alle mozzarelle del Polo Nord: brindisi e taglieri sempre al punto."
   },
   {
     "name": "Albert",
@@ -248,7 +283,7 @@
       "acc": "casco",
       "hair": "biondi"
     },
-    "desc": "Converte qualsiasi file in IFC più in fretta di una renna che fa il giro del mondo."
+    "desc": "Il tè del Polo Nord lo gestisce lui: una tazza calda per tutti, renne comprese."
   },
   {
     "name": "Andrea",
@@ -275,26 +310,6 @@
       "kind": "uomo",
       "acc": "casco"
     },
-    "desc": "Ha messo il cappello di Babbo Natale anche alle famiglie Revit."
-  },
-  {
-    "name": "Lorenzo",
-    "dept": "owner",
-    "avatar": {
-      "kind": "uomo",
-      "acc": "",
-      "hair": "biondi"
-    },
-    "desc": "Il Babbo Natale dell'azienda: cerca di mettere d'accordo elfi, renne e perfino il Grinch."
-  },
-  {
-    "name": "Silvia",
-    "dept": "owner",
-    "avatar": {
-      "kind": "donna",
-      "acc": "corona",
-      "hair": "biondi"
-    },
-    "desc": "Guardiana del budget: anche Babbo Natale deve presentarle tre preventivi prima di comprare i regali."
+    "desc": "Revisore di planimetrie: niente parte finché ogni pianta del Polo Nord non è a posto."
   }
 ]

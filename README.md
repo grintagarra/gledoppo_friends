@@ -176,7 +176,9 @@ I PIN non sono salvati in chiaro: il backend tiene solo un'impronta in `/app/dat
 
 **Primo avvio / reset completo** (`docker compose down -v`, volume vuoto): il backend si prepara da solo
 (`backend/src/seed.js`), senza import né PIN a mano:
-- se manca `state.json` carica le persone da `backend/scripts/persone.json` (le luci in più diventano «Stelline»);
+- se manca `state.json` carica le persone da `backend/scripts/persone.json` (la persona *n* va sul LED *n*; una
+  entry `null` lascia quel LED come «Stellina» di scorta — così si tengono i LED di stacco tra un reparto e
+  l'altro; anche le luci oltre l'ultima entry diventano «Stelline»);
 - se manca `pin.json` carica i PIN da `qr/pin-persone.csv` (`nome;reparto;pin`, abbinati per nome; la colonna
   reparto è solo per chi legge).
 
@@ -245,7 +247,9 @@ Config → Sync Interfaces → MQTT, broker = IP del server Docker, porta `1883`
 ## Persone e reparti
 
 L'elenco è in `backend/scripts/persone.json` (nome, reparto, descrizione, avatar). La persona *n* va sul LED *n*;
-le luci rimanenti sono **luci di scorta** (reparto `scorta`, senza pagina né PIN). Con il backend acceso:
+una entry `null` lascia quel LED come **luce di scorta** (serve a mettere 3 LED spenti di stacco tra un reparto
+e l'altro). Le luci rimanenti sono anch'esse **luci di scorta** (reparto `scorta`, senza pagina né PIN). Con il
+backend acceso:
 
 ```bash
 cd backend && npm run import
