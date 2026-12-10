@@ -24,5 +24,3 @@ mosquitto/log/
 .DS_Store
 *.log
 
-# PIN personali (non versionare)
-qr/pin-persone.csv

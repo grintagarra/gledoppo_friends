@@ -29,6 +29,7 @@ export class Auth {
   read() {
     // primo avvio: file creato sotto; file rovinato: errore (non si rigenera il segreto sopra i PIN veri)
     let data = readJsonSync(this.file, {});
+    this.fresh = !data.secret; // primo avvio: server.js carica i PIN di partenza (seed.js)
     if (!data.secret || !data.pins) {
       data = { secret: data.secret ?? crypto.randomBytes(32).toString('hex'), pins: data.pins ?? {} };
       this.write(data);

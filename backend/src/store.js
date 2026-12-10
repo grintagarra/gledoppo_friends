@@ -46,6 +46,7 @@ export class Store extends EventEmitter {
     const saved = await readJson(this.dataFile, null);
     if (!saved) {
       console.log('[store] nessuno stato salvato, uso i valori iniziali');
+      this.fresh = true; // primo avvio: server.js carica le persone di partenza (seed.js)
       await this.save();
       return;
     }

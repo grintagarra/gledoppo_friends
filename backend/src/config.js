@@ -9,4 +9,7 @@ export const config = {
   wledTopic: process.env.WLED_TOPIC ?? 'wled/albero',
   ledCount: Number(process.env.LED_COUNT ?? 50),
   dataFile: process.env.DATA_FILE ?? './data/state.json',
+  // Al primo avvio (volume vuoto): persone e PIN di partenza (vedi seed.js). Percorsi relativi a backend/.
+  seedPeople: process.env.SEED_PEOPLE ?? './scripts/persone.json',
+  seedPins: process.env.SEED_PINS ?? '../qr/pin-persone.csv',
 };

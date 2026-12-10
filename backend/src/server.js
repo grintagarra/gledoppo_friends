@@ -4,6 +4,7 @@ import { WebSocketServer } from 'ws';
 import { config } from './config.js';
 import { Store } from './store.js';
 import { Auth } from './auth.js';
+import { seedPeople, seedPins } from './seed.js';
 import { MessageStore } from './messages.js';
 import { OfferteStore } from './offerte.js';
 import { Wled } from './wled.js';
@@ -11,12 +12,14 @@ import { WledHttp } from './wled-http.js';
 
 const store = new Store(config);
 await store.load();
+if (store.fresh) await seedPeople(store, config.seedPeople);
 const messages = new MessageStore(config);
 await messages.load();
 const offerte = new OfferteStore(config);
 await offerte.load();
 
 const auth = new Auth(config, store);
+if (auth.fresh) await seedPins(auth, store, config.seedPins);
 
 const wled = config.wledHttp ? new WledHttp(config) : new Wled(config);
 console.log(`[wled] collegamento ${config.wledHttp ? `HTTP diretto a ${config.wledHttp}` : `MQTT via ${config.mqttUrl}`}`);

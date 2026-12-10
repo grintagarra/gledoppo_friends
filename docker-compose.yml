@@ -21,8 +21,13 @@ services:
       WLED_TOPIC: wled/albero
       LED_COUNT: 50
       DATA_FILE: /app/data/state.json
+      # al primo avvio (volume vuoto) persone e PIN si caricano da qui (backend/src/seed.js)
+      SEED_PEOPLE: /app/seed/persone.json
+      SEED_PINS: /app/seed/qr/pin-persone.csv
     volumes:
       - backend-data:/app/data
+      - ./backend/scripts/persone.json:/app/seed/persone.json:ro
+      - ./qr:/app/seed/qr:ro   # cartella intera: pin-persone.csv è fuori da git e può mancare
     depends_on:
       - mosquitto
 

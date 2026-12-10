@@ -3,7 +3,8 @@
 // Scrive in ../qr/: <reparto>.svg e <reparto>.png, e da stampare in A4:
 //   qr-cartellini.pdf  6 cartellini su un foglio, da ritagliare lungo il tratteggio
 //   qr-poster-a4.pdf   un reparto per foglio, QR grande da appendere
-//   qr-palline.pdf     dischi Ø 30 mm per le palline di Natale (una riga per reparto), QR 18 mm
+//   qr-quadrati.pdf    quadrati 40 × 40 mm da ritagliare (una riga per reparto, 2 fogli), QR 24 mm
+//   qr-quadrati-singoli.pdf  un quadrato 40 × 40 mm per reparto + uno «IPM Game» accanto a ognuno, su un foglio
 // (più i .html da cui sono generati; i PDF servono Chrome/Chromium, CHROME=/percorso per sceglierlo).
 // Se cambia l'indirizzo del server, rilanciare con quello nuovo e ristampare.
 import fs from 'node:fs/promises';
@@ -99,31 +100,50 @@ const poster = page('QR code dei reparti – poster A4', `
   <p class="url">${esc(c.url)}</p>
 </div></section>`).join('\n'));
 
-// 3) palline: dischi da ritagliare, Ø 30 mm, una riga per reparto (COPIE dischi per riga)
-// QR da 18 mm: gli angoli restano a ~2,3 mm dal bordo, così il margine bianco basta anche sulla pallina colorata.
-const COPIE = 6;
-const palline = page('QR code dei reparti – palline Ø 30 mm', `
-  @page { size: A4; margin: 0; }
-  .sheet { width: 210mm; padding: 10mm 8mm; }
+// 3) quadrati: QR da ritagliare, 40 × 40 mm (linea tratteggiata compresa), una riga per reparto (COPIE quadrati per riga)
+// QR da 24 mm: resta un margine bianco di 6-9 mm dal bordo del quadrato. In A4 stanno 4 quadrati per riga, 3 reparti per foglio.
+const COPIE = 4;
+// quadrato e foglio in comune tra qr-quadrati (COPIE per reparto) e qr-quadrati-singoli (uno per reparto)
+const SQUARE_CSS = `
+  @page { size: A4; margin: 10mm 8mm; }
   .note { margin: 0 0 5mm; font: 9pt system-ui, sans-serif; color: #6b4a50; }
+  .row { display: grid; grid-template-columns: repeat(4, 40mm); gap: 4mm; margin-bottom: 6mm; }
+  .disc { position: relative; width: 40mm; height: 40mm; background: #fff; border: .25mm dashed #999; flex: none; }
+  .disc .qr svg { position: absolute; left: 8mm; top: 6.9mm; width: 24mm; height: 24mm; }
+  .disc .name.long { font-size: 4.8pt; letter-spacing: 0; }
+  .disc .name { position: absolute; left: 0; right: 0; bottom: 2.7mm; text-align: center; font-size: 6.1pt; font-weight: bold; letter-spacing: .2px; color: #a8283d; }
+  .disc .top { position: absolute; left: 0; right: 0; top: 2.5mm; text-align: center; font-size: 5.3pt; font-style: italic; color: #a8283d; }
+`;
+const SQUARE_NOTE = '<p class="note">Stampa al 100% (dimensione reale). Ritaglia lungo il quadrato tratteggiato: 40 × 40 mm, QR 24 mm.</p>';
+const square = (c) =>
+  `<div class="disc"><span class="top">Buon Natale da IPM</span><div class="qr">${c.svgTight}</div><span class="name${c.name.length > 10 ? ' long' : ''}">${esc(c.name.toUpperCase())}</span></div>`;
+
+const quadrati = page('QR code dei reparti – quadrati 40 × 40 mm', `${SQUARE_CSS}
+  .group { break-inside: avoid; }
+  .group:nth-of-type(4) { break-before: page; }
   .label { display: block; margin: 0 0 1.5mm 1mm; font-size: 9pt; font-weight: bold; color: #a8283d; }
-  .row { display: grid; grid-template-columns: repeat(${COPIE}, 30mm); gap: 2.8mm; margin-bottom: 6mm; }
-  .disc { position: relative; width: 30mm; height: 30mm; border-radius: 50%; background: #fff; border: .25mm dashed #999; flex: none; }
-  .disc .qr svg { position: absolute; left: 6mm; top: 5.2mm; width: 18mm; height: 18mm; }
-  .disc .name.long { font-size: 3.6pt; letter-spacing: 0; }
-  .disc .name { position: absolute; left: 0; right: 0; bottom: 2mm; text-align: center; font-size: 4.6pt; font-weight: bold; letter-spacing: .2px; color: #a8283d; }
-  .disc .top { position: absolute; left: 0; right: 0; top: 1.9mm; text-align: center; font-size: 4pt; font-style: italic; color: #a8283d; }
-`, `<main class="sheet">
-  <p class="note">Stampa al 100% (dimensione reale). Ritaglia lungo il cerchio tratteggiato: Ø 30 mm, QR 18 mm.</p>
-${cards.map((c) => {
-  const svg = c.svgTight;
-  return `  <span class="label">${esc(c.name)}</span><div class="row">${Array.from({ length: COPIE }, () =>
-    `<div class="disc"><span class="top">Buon Natale da IPM</span><div class="qr">${svg}</div><span class="name${c.name.length > 10 ? ' long' : ''}">${esc(c.name.toUpperCase())}</span></div>`).join('')}</div>`;
-}).join('\n')}
+`, `<main>
+  ${SQUARE_NOTE}
+${cards.map((c) => `  <div class="group"><span class="label">${esc(c.name)}</span><div class="row">${square(c).repeat(COPIE)}</div></div>`).join('\n')}
+</main>`);
+
+// 4) quadrati singoli: un quadrato 40 × 40 mm per reparto, ognuno affiancato dal quadrato «IPM Game», tutti su un foglio.
+// ipm-game.png (in qr/) è un QR fornito già fatto e va usato com'è: 1000 px, codice tra i px 97 e 903.
+// Lo mostro a 24 mm di codice come gli altri nascondendo solo il suo bordo bianco (24 × 1000/806 = 29,777 mm; 24 × 97/806 = 2,888 mm).
+const IPM_GAME = 'ipm-game.png';
+const hasIpmGame = await fs.access(path.join(out, IPM_GAME)).then(() => true, () => false);
+if (!hasIpmGame) console.log(`qr/${IPM_GAME} non trovato: qr-quadrati-singoli senza «IPM Game».`);
+const ipmGame = `<div class="disc"><span class="top">Buon Natale da IPM</span><div class="qr img"><img src="${IPM_GAME}" alt="QR IPM Game"></div><span class="name">IPM GAME</span></div>`;
+const quadratiSingoli = page('QR code dei reparti – un quadrato 40 × 40 mm per reparto', `${SQUARE_CSS}
+  .disc .qr.img { position: absolute; left: 8mm; top: 6.9mm; width: 24mm; height: 24mm; overflow: hidden; }
+  .disc .qr.img img { position: absolute; left: -2.888mm; top: -2.888mm; width: 29.777mm; height: 29.777mm; }
+`, `<main>
+  ${SQUARE_NOTE}
+  <div class="row">${cards.map((c) => square(c) + (hasIpmGame ? ipmGame : '')).join('')}</div>
 </main>`);
 
 await fs.rm(path.join(out, 'qr-reparti.html'), { force: true });
-const files = { 'qr-cartellini.html': cartellini, 'qr-poster-a4.html': poster, 'qr-palline.html': palline };
+const files = { 'qr-cartellini.html': cartellini, 'qr-poster-a4.html': poster, 'qr-quadrati.html': quadrati, 'qr-quadrati-singoli.html': quadratiSingoli };
 for (const [name, html] of Object.entries(files)) await fs.writeFile(path.join(out, name), html);
 
 // PDF pronti da stampare, se c'è Chrome/Chromium (CHROME=/percorso per sceglierlo)

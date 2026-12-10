@@ -172,7 +172,17 @@ L'accesso resta valido 30 giorni sul browser (o fino a «esci»). Dopo 5 PIN sba
 il login si blocca per 5 minuti. I permessi sono controllati dal backend, non solo dall'interfaccia.
 
 I PIN non sono salvati in chiaro: il backend tiene solo un'impronta in `/app/data/pin.json` (volume
-`backend-data`). L'elenco leggibile è in **`qr/pin-persone.csv`** (escluso da git: conservarlo).
+`backend-data`). L'elenco leggibile è in **`qr/pin-persone.csv`** (versionato in git, insieme al progetto).
+
+**Primo avvio / reset completo** (`docker compose down -v`, volume vuoto): il backend si prepara da solo
+(`backend/src/seed.js`), senza import né PIN a mano:
+- se manca `state.json` carica le persone da `backend/scripts/persone.json` (le luci in più diventano «Stelline»);
+- se manca `pin.json` carica i PIN da `qr/pin-persone.csv` (`nome;reparto;pin`, abbinati per nome; la colonna
+  reparto è solo per chi legge).
+
+I due file arrivano nel container in sola lettura dal `docker-compose.yml`. Se il volume ha già i dati non
+viene toccato nulla. Un PIN cambiato da `/admin` o con `pin.js` vale subito ma **non** aggiorna il CSV: per
+ritrovarlo dopo un reset va scritto anche lì.
 
 ```bash
 docker compose exec backend node src/pin.js --tutti              # PIN casuale a chi non ce l'ha (es. persone nuove)
@@ -195,8 +205,9 @@ Ogni QR apre `http://<server>/<slug>`, che chiede il PIN. Il comando scrive in `
 |------|------|
 | **`qr-cartellini.pdf`** | 1 foglio A4 con i 6 cartellini (10,5 × 9,9 cm), da ritagliare lungo il tratteggio |
 | **`qr-poster-a4.pdf`** | 6 fogli A4, un reparto per foglio con QR grande (13,5 cm), da appendere |
-| **`qr-palline.pdf`** | 1 foglio A4 di dischi Ø 30 mm per le palline di Natale (3 × 3 cm): una riga per reparto, 6 dischi a riga; QR 18 mm con «Buon Natale da IPM» e il nome del reparto |
-| `qr-cartellini.html`, `qr-poster-a4.html`, `qr-palline.html` | sorgenti dei PDF |
+| **`qr-quadrati.pdf`** | 2 fogli A4 di quadrati 40 × 40 mm da ritagliare: una riga per reparto, 4 quadrati a riga; QR 24 mm con «Buon Natale da IPM» e il nome del reparto |
+| **`qr-quadrati-singoli.pdf`** | 1 foglio A4 con un quadrato 40 × 40 mm per reparto, ognuno affiancato da un quadrato «IPM Game» (QR già fatto in `qr/ipm-game.png`, usato così com'è): 12 in tutto |
+| `qr-cartellini.html`, `qr-poster-a4.html`, `qr-quadrati.html`, `qr-quadrati-singoli.html` | sorgenti dei PDF |
 | `<slug>.png`, `<slug>.svg` | i singoli QR, per usarli altrove |
 
 I PDF sono creati con Chrome/Chromium (`CHROME=/percorso` per sceglierlo); senza, si stampano gli `.html` dal
