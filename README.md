@@ -67,24 +67,11 @@ azzerano i vincitori da `/admin`.
 Un **solo treno** con tutti gli auguri in fila, in ordine di arrivo: ogni vagone (incartato da regalo) mostra il suo
 numero nella fila («n° 12»), l'autore e il testo; il più recente ha «NUOVO!». Passando il mouse sopra il treno si ferma.
 
-Sopra il treno, **le 4 tappe del viaggio** di un augurio, spiegate a parole semplici (il termine tecnico è piccolo, sotto):
-
-| Tappa | Cosa succede | Nei sistemi veri |
-|-------|--------------|------------------|
-| 1 ✍️ Scrivi | scrivi l'augurio e premi «Fallo partire» | producer |
-| 2 🐇 Smistamento | l'ufficio postale del Polo Nord lo riceve e lo smista | RabbitMQ · exchange |
-| 3 🚂 In fila | sale sul treno, in fondo alla fila, con il suo numero | Kafka · topic e offset |
-| 4 🦌 Consegna | le renne lo leggono e confermano ✓ | consumer · ack |
-
 Quando arriva un augurio nuovo (da chiunque, via WebSocket) il suo vagone **cade subito dall'alto e si schianta sul
 treno, al centro della parte visibile**: «💥 CRASH!», schizzi di neve e scintille, il treno sobbalza; il vagone resta
 parcheggiato lì, in evidenza con «NUOVO!», per circa 7 secondi, poi sparisce e resta il suo vagone nella fila.
-Intanto le tappe si accendono una dopo l'altra, un pacchetto 🎁
-con il nome dell'autore passa da una tappa all'altra e una riga racconta cosa succede: «Bruno ha scritto un augurio →
-smistato dall'ufficio postale del Polo Nord → è salito sul treno: è il n° 21 della fila → consegnato dalle renne ✓».
-«Come funziona?» apre una spiegazione in tre righe di RabbitMQ (ufficio postale), Kafka (il treno: si sale sempre in
-fondo, ognuno ha il suo numero, niente si perde) e consumer/ack (le renne). È una rappresentazione: i messaggi li salva
-il backend (`messages.json`), non c'è un vero RabbitMQ/Kafka. Componente: `components/layout/trenino/`.
+Sotto il titolo c'è subito il treno: niente tappe, riga di stato o spiegazione «Come funziona?». I messaggi li salva
+il backend (`messages.json`). Componente: `components/layout/trenino/`.
 
 ### La slitta di IPM (home)
 
@@ -400,7 +387,7 @@ frontend/src/app/
   core/                 servizi (lights, auth), guardia (admin), modelli, reparti, geometria
   components/
     admin/              pagina /admin
-    layout/             home-ipm (home), grinch-lista + tabellone (chi offre cosa), slitta (regali), trenino (auguri: RabbitMQ + Kafka), accesso (PIN), home (vecchio template "Circuito", senza route), xmas-backdrop
+    layout/             home-ipm (home), grinch-lista + tabellone (chi offre cosa), slitta (regali), trenino (auguri), accesso (PIN), home (vecchio template "Circuito", senza route), xmas-backdrop
     albero/             light-settings (pannello luci), xmas-tree, tree-control, grinch
     dipartimenti/       reparto/ (pagina comune), reparti-nav/ (menu), <slug>/<slug>.reparto.ts (testi)
     shared/             avatar, dept-hat (cappellini dei reparti), grinch-face, offerta-icon (gnocchi, caffè, panettone…)
