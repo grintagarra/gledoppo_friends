@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>IPM – QR della home e PIN per reparto</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: Georgia, 'Times New Roman', serif; color: #2a050d; background: #fff; }
+  .kicker { margin: 0; font-style: italic; color: #a8283d; }
+  h2 { margin: 0; letter-spacing: .5px; }
+  .qr svg { display: block; margin: auto; }
+  .url { margin: 0; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; color: #6b4a50; word-break: break-all; }
+
+  @page { size: A4; margin: 0; }
+  .sheet { width: 210mm; height: 297mm; padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; }
+  .head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+  .kicker { font-size: 15pt; }
+  h1 { margin: 0; font-size: 26pt; letter-spacing: .5px; }
+  .qr svg { width: 72mm; height: 72mm; }
+  .url { font-size: 10pt; }
+  .rule { width: 100%; margin: 6mm 0 5mm; border: 0; border-top: .6mm solid #a8283d; box-shadow: 0 1mm 0 #d4a437; }
+  h2.sub { font-size: 14pt; margin-bottom: 4mm; }
+  .depts { width: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: 4mm; align-items: start; }
+  .depts .col { display: grid; gap: 4mm; align-items: start; }
+  .depts .sx { grid-template-columns: 1fr 1fr; }
+  .dept { border: .4mm solid #a8283d; border-radius: 3mm; padding: 2.5mm 3.5mm 3mm; break-inside: avoid; }
+  .dept h3 { margin: 0 0 1.5mm; font-size: 12pt; color: #a8283d; border-bottom: .3mm solid #d4a437; padding-bottom: 1mm; }
+  .dept table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  .dept td { padding: .7mm 0; }
+  .dept td.pin { text-align: right; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-weight: bold; letter-spacing: 1px; }
+  .foot { margin-top: auto; font: 8.5pt system-ui, sans-serif; color: #6b4a50; text-align: center; }
+
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="head">
+    <p class="kicker">Buon Natale da IPM</p>
+    <h1>L'albero delle luci</h1>
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#2a050d" d="M2 2.5h7m1 0h1m2 0h1m1 0h3m2 0h7M2 3.5h1m5 0h1m1 0h2m3 0h1m1 0h2m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m4 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h1m2 0h1m5 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 9.5h1m1 0h2M2 10.5h1m2 0h7m2 0h2m1 0h3m2 0h1m1 0h3M2 11.5h2m1 0h3m1 0h4m3 0h1m2 0h1m1 0h1m1 0h3M2 12.5h1m5 0h4m1 0h1m2 0h1m3 0h1m1 0h2m2 0h1M4 13.5h2m3 0h1m1 0h2m1 0h2m2 0h1m2 0h1m1 0h4M2 14.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h2m3 0h1M2 15.5h4m4 0h1m5 0h1m1 0h2m1 0h2m2 0h1M2 16.5h2m1 0h1m2 0h1m2 0h6m3 0h7M2 17.5h1m2 0h2m2 0h1m3 0h1m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1M2 18.5h1m1 0h2m1 0h2m1 0h2m4 0h1m1 0h8M10 19.5h1m1 0h4m1 0h2m3 0h1m1 0h2M2 20.5h7m1 0h1m1 0h2m3 0h2m1 0h1m1 0h3m1 0h1M2 21.5h1m5 0h1m1 0h1m3 0h1m1 0h3m3 0h1m1 0h1m1 0h1M2 22.5h1m1 0h3m1 0h1m1 0h1m3 0h9m2 0h2M2 23.5h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1M2 24.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m2 0h2m2 0h3M2 25.5h1m5 0h1m2 0h2m3 0h1m1 0h6m1 0h2M2 26.5h7m1 0h1m1 0h1m2 0h3m4 0h2m2 0h1"/></svg>
+</div>
+    <p class="url">http://172.16.12.112:8080/</p>
+  </div>
+  <hr class="rule">
+  <h2 class="sub">PIN personali per reparto</h2>
+  <div class="depts">
+    <div class="col sx">
+      <section class="dept"><h3>IT</h3><table><tr><td>Antonio</td><td class="pin">9380</td></tr><tr><td>Harold</td><td class="pin">2460</td></tr><tr><td>Giuseppe P.</td><td class="pin">6708</td></tr><tr><td>Alessandro G.</td><td class="pin">5282</td></tr><tr><td>Claudia</td><td class="pin">5730</td></tr><tr><td>Davide</td><td class="pin">6264</td></tr></table></section>
+      <section class="dept"><h3>MKT-QA</h3><table><tr><td>Martina A.</td><td class="pin">8729</td></tr><tr><td>Irene</td><td class="pin">7066</td></tr></table></section>
+      <section class="dept"><h3>Gare</h3><table><tr><td>Francesca B.</td><td class="pin">6444</td></tr><tr><td>Martina C.</td><td class="pin">2273</td></tr><tr><td>Roberta</td><td class="pin">8489</td></tr><tr><td>Maria</td><td class="pin">6761</td></tr></table></section>
+      <section class="dept"><h3>Amministrazione</h3><table><tr><td>Francesca S.</td><td class="pin">9934</td></tr><tr><td>Maurizio</td><td class="pin">4268</td></tr><tr><td>Silvia</td><td class="pin">1793</td></tr><tr><td>Lorenzo</td><td class="pin">7629</td></tr></table></section>
+    </div>
+    <div class="col dx">
+      <section class="dept"><h3>Area Tecnica</h3><table><tr><td>Alessandro D.</td><td class="pin">1436</td></tr><tr><td>Daniele B.</td><td class="pin">9369</td></tr><tr><td>Saverio</td><td class="pin">5145</td></tr><tr><td>Giulia</td><td class="pin">1103</td></tr><tr><td>Daniele C.</td><td class="pin">9821</td></tr><tr><td>Alessandro R.</td><td class="pin">3341</td></tr><tr><td>Emanuela</td><td class="pin">8949</td></tr><tr><td>Paolo</td><td class="pin">7099</td></tr><tr><td>Albert</td><td class="pin">3962</td></tr><tr><td>Andrea</td><td class="pin">7668</td></tr><tr><td>Loris</td><td class="pin">2734</td></tr><tr><td>Daniele V.</td><td class="pin">8873</td></tr></table></section>
+    </div>
+  </div>
+  <p class="foot">Riservato: contiene i PIN personali. Ognuno entra con il proprio PIN dalla home (🔑) o dal QR del suo reparto.</p>
+</main>
+</body>
+</html>
