@@ -6,7 +6,7 @@
         <app-offerta-icon [kind]="r.icona" class="size-7 shrink-0" />
         @if (r.winner; as w) {
           @if (w.person) {
-            <app-avatar [avatar]="w.person.avatar" [color]="w.person.color" [dept]="w.person.dept" class="mt-0.5 size-6 shrink-0 rounded-full" />
+            <app-avatar [avatar]="w.person.avatar" [name]="w.person.name" [color]="w.person.color" [dept]="w.person.dept" class="mt-0.5 size-6 shrink-0 rounded-full" />
           }
           <!-- tutto leggibile: niente testo tagliato, va a capo -->
           <span class="min-w-0 flex-1 text-[#f6e4ad]">

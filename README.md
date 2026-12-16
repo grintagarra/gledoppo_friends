@@ -66,6 +66,9 @@ azzerano i vincitori da `/admin`.
 
 Un **solo treno** con tutti gli auguri in fila, in ordine di arrivo: ogni vagone (incartato da regalo) mostra il suo
 numero nella fila («n° 12»), l'autore e il testo; il più recente ha «NUOVO!». Passando il mouse sopra il treno si ferma.
+Sul lato sinistro del vagone sporge il **volto di chi ha scritto** (la foto da `public/volti/` se c'è, altrimenti
+l'avatar disegnato, sul colore della sua luce), anche nel vagone che si schianta: l'autore si cerca per nome tra le persone,
+quindi chi non c'è più (o «Anonimo») resta senza volto. Il vagone del Grinch invece non cambia: mostra sempre la faccia del Grinch.
 
 Quando arriva un augurio nuovo (da chiunque, via WebSocket) il suo vagone **cade subito dall'alto e si schianta sul
 treno, al centro della parte visibile**: «💥 CRASH!», schizzi di neve e scintille, il treno sobbalza; il vagone resta
@@ -88,14 +91,27 @@ Per non avere scatti la slitta è un livello a parte, mosso solo con `transform`
 alla larghezza della scena), e i regali sono già nella pagina, nascosti: allo schianto partono e basta. Babbo Natale
 tiene l'Aircare 2R in mano per tutta l'animazione, anche dopo la botta. Ogni regalo apre la scheda della persona con i testi della
 pagina del suo reparto: classe, descrizione, superpotere e kryptonite (← → per scorrere, Esc per chiudere).
-È per tutti, senza PIN, e non comanda le luci. Componente: `components/layout/slitta/`.
+È per tutti, senza PIN, e non comanda le luci. Componente: `components/layout/slitta/`; la scheda è
+`components/shared/scheda-persona/` (la stessa delle lampadine delle insegne, qui senza «Accendi/Spegni»).
+
+### Lampadine delle insegne (home e reparti)
+
+Ogni lampadina è una persona. **Passando il mouse sopra** (o con il focus da tastiera) il suo volto si vede
+**ingrandito**, sopra a tutte le altre lampadine, con sotto il **numero del LED e il nome** («#17 Alessandro G.»): la foto (o l'avatar) sul colore della luce se è
+accesa, il Grinch se è spenta (niente tooltip del browser: basta lo zoom). **Al clic** (o Invio/Spazio) si apre la **scheda della persona**, la stessa dei regali
+della slitta: foto grande, nome e numero del LED, reparto, luce accesa/spenta, classe, descrizione, superpotere e
+kryptonite; ‹ › o ← → per passare alle altre persone dell'insegna, Esc / ✕ / clic fuori per chiudere. Nella scheda c'è
+**«Accendi la luce / Spegni la luce»** solo per chi può comandarla (la propria con il PIN, tutte gli amministratori):
+il clic sulla lampadina non accende più direttamente. Sul telefono (niente mouse) il tocco apre subito la scheda.
+Componente della scheda: `components/shared/scheda-persona/`.
 
 ### Pagina di un reparto
 
-Insegna luminosa con il nome del reparto (una lampadina per persona; da spenta compare il Grinch),
+Insegna luminosa con il nome del reparto (una lampadina per persona: da accesa mostra il volto della persona sul
+colore della sua luce, da spenta compare il Grinch),
 la ruota «Chi offre…?» (vedi sopra) e le schede del cast, in righe **centrate** (i reparti con 2-3 persone stanno
-al centro, e anche l'ultima riga dei reparti grandi). In alto il menu dei reparti. Ognuno comanda **solo la propria luce**: la sua lampadina dell'insegna (anello verde tratteggiato)
-e la sua scheda (accendi/spegni, colore); le altre sono da guardare (🔒). Agli amministratori la pagina mostra
+al centro, e anche l'ultima riga dei reparti grandi). In alto il menu dei reparti. Ognuno comanda **solo la propria luce**: dalla scheda che si apre toccando la sua lampadina dell'insegna
+(anello verde tratteggiato) e dalla sua scheda del cast (accendi/spegni, colore); le altre sono da guardare (🔒). Agli amministratori la pagina mostra
 anche la **regia luci** (Tutti in scena, Colori IPM, Natale, Onda, Sipario, ↺ Colori originali) e il riavvio del
 reparto, e tutte le luci sono comandabili.
 
@@ -296,6 +312,46 @@ docker compose run --rm --no-deps -T -v "$PWD/backend/scripts:/app/scripts:ro" b
 docker compose start backend      # copia di prima in /app/data/state.json.bak-avatar
 ```
 
+**Foto (volti)**: chi ha una foto la mostra al posto dell'avatar disegnato, in tutti i punti dove compare l'avatar
+(schede del reparto, regali della slitta, lista del Grinch, admin, pannello luci) e nelle **lampadine delle insegne**
+(home «IPM» e pagine dei reparti): ogni lampadina accesa mostra il volto, foto o disegno, con il colore scelto per la
+luce come sfondo (nelle lampadine la foto è più piccola, così attorno resta un anello largo del colore della luce;
+input `fotoR` di `g[appAvatarFace]`) e un anello dorato; spenta mostra il Grinch, nella home come nei reparti. La foto è
+ritagliata in un cerchio **centrato** (attorno resta un anello del colore della luce) e sopra la testa c'è il cappellino del
+reparto, intero. Sopra la foto resta il cappellino
+del reparto, più piccolo, in cima alla testa; gli accessori disegnati (occhiali, corona…) non si vedono più.
+Le foto stanno in **`frontend/public/volti/`**, una per persona, con il nome della persona in minuscolo, senza
+accenti, spazi e punti sostituiti da `-`, estensione `.png`:
+
+| Persona | File |
+|---------|------|
+| Giuseppe B. | `giuseppe-b.png` |
+| Francesca S. | `francesca-s.png` |
+| Victor | `victor.png` |
+| Claudia | `claudia.png` |
+| Daniele C. | `daniele-c.png` |
+| Davide | `davide.png` |
+| Roberta | `roberta.png` |
+| Paolo | `paolo.png` |
+| Jessica | `jessica.png` |
+| Alessandro G. | `alessandro-g.png` |
+| Maria | `maria.png` |
+| Martina A. | `martina-a.png` |
+| Saverio | `saverio.png` |
+| Silvia | `silvia.png` |
+| Macwell | `macwell.png` |
+
+Le foto così come sono arrivate (prima del ritaglio e del cambio di nome) restano in `volti-originali/`.
+
+Come prepararle: circa 256–400 px di larghezza, ritratto (più alta che larga va bene), **testa in alto e al centro**
+con poco spazio sopra: nel cerchio si vede la parte alta della foto (testa e barba, con il viso al centro), il resto è
+tagliato.
+Chi non ha la foto (o se il file manca: 404) vede l'avatar disegnato di prima. Per aggiungerne o cambiarne una
+serve la build del frontend: `docker compose up -d --build frontend`. Le foto sono visibili a tutti (le pagine sono
+aperte anche senza PIN). Codice: il volto è `g[appAvatarFace]` (`components/shared/avatar/avatar-face.component.ts`, con `fotoDi()`), un pezzo
+SVG usato da `app-avatar` e dalle lampadine; in `nginx.conf`
+`/volti/` risponde 404 vero ai file che mancano.
+
 Reparti: `it`, `mkt-qa`, `area-tecnica`, `gare`, `amministrazione`, `owner` (+ `scorta`), definiti in
 `backend/src/store.js` e `frontend/src/app/core/departments.ts`.
 
@@ -390,7 +446,7 @@ frontend/src/app/
     layout/             home-ipm (home), grinch-lista + tabellone (chi offre cosa), slitta (regali), trenino (auguri), accesso (PIN), home (vecchio template "Circuito", senza route), xmas-backdrop
     albero/             light-settings (pannello luci), xmas-tree, tree-control, grinch
     dipartimenti/       reparto/ (pagina comune), reparti-nav/ (menu), <slug>/<slug>.reparto.ts (testi)
-    shared/             avatar, dept-hat (cappellini dei reparti), grinch-face, offerta-icon (gnocchi, caffè, panettone…)
+    shared/             avatar (disegno o foto da public/volti/), scheda-persona (scheda in finestra), dept-hat (cappellini dei reparti), grinch-face, offerta-icon (gnocchi, caffè, panettone…)
 ```
 
 Componenti con file `.ts` / `.html` / `.scss` separati; stili con Tailwind v4. Le pagine (home, reparti, admin) usano

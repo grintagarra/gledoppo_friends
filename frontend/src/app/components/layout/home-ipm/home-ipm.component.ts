@@ -1,3 +1,6 @@
+import { AvatarFaceComponent } from '../../shared/avatar/avatar-face.component';
+import { GrinchFaceComponent } from '../../shared/grinch-face/grinch-face.component';
+import { SchedaPersonaComponent } from '../../shared/scheda-persona/scheda-persona.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DEPARTMENTS } from '../../../core/departments';
@@ -43,7 +46,7 @@ const SPARKS = Array.from({ length: 34 }, (_, i) => {
 
 @Component({
   selector: 'app-home-ipm',
-  imports: [RouterLink, LightSettingsComponent, SlittaComponent, GrinchListaComponent, AccountChipComponent, TreninoComponent, RepartiNavComponent],
+  imports: [RouterLink, AvatarFaceComponent, GrinchFaceComponent, SchedaPersonaComponent, LightSettingsComponent, SlittaComponent, GrinchListaComponent, AccountChipComponent, TreninoComponent, RepartiNavComponent],
   templateUrl: './home-ipm.component.html',
   styleUrl: './home-ipm.component.scss',
 })
@@ -72,9 +75,23 @@ export class HomeIpmComponent {
     return BULBS.map((b) => ({ ...b, person: people[b.index] as Person | undefined }));
   });
 
-  toggle(person: Person | undefined) {
-    if (person && this.auth.canEdit(person.id)) this.svc.toggle(person.id);
+  // --- lampadine: il clic apre la scheda della persona (lì c'è «Accendi/Spegni» per chi può)
+  /** persona con la scheda aperta, null = chiusa */
+  readonly scheda = signal<number | null>(null);
+  readonly schedaIds = computed(() => this.bulbs().flatMap((b) => (b.person ? [b.person.id] : [])));
+  apriScheda(person: Person | undefined) {
+    if (person) this.scheda.set(person.id);
   }
+  /** lampadina sotto il mouse (o col focus): il suo volto si vede ingrandito */
+  readonly zoomId = signal<number | null>(null);
+  /** larghezza dell'etichetta «#LED nome» sotto il volto ingrandito, a occhio dalla lunghezza del testo (font 9.5) */
+  labelW(p: { led: number; name: string }) {
+    return Math.max(68, 16 + (String(p.led).length + 2 + p.name.length) * 5.7);
+  }
+  readonly zoomed = computed(() => {
+    const b = this.bulbs().find((x) => x.person && x.person.id === this.zoomId());
+    return b?.person ? { x: b.x, y: b.y, person: b.person } : null;
+  });
 
   send() {
     const text = this.text().trim();

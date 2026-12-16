@@ -7,10 +7,10 @@
 @keyframes sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 
 .bulb { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .2s ease-out; outline: none; }
-.bulb:hover, .bulb:focus-visible { transform: scale(1.25); }
 .bulb:active { transform: scale(.9); }
-/* le lampadine degli altri si guardano soltanto; la propria ha un anello dorato */
-.bulb.is-locked { cursor: default; transform: none; }
+/* al passaggio del mouse il volto si vede ingrandito (.zoom); al clic si apre la scheda della persona */
+.zoom { animation: zoom-in .18s ease-out; }
+@keyframes zoom-in { from { transform: scale(.45); opacity: 0; } }
 .mine-ring { transform-box: fill-box; transform-origin: center; animation: mine 6s linear infinite; }
 @keyframes mine { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mine-ring { animation: none; } }
@@ -48,5 +48,5 @@
 @keyframes ring { to { stroke-opacity: .2; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .beam, .is-on, .mini, .pass:hover, .pass:hover .hop, .chase, .panettone-spin, .grinch-pop, .confetto, .is-winner, .crown, .winner, .wobble:hover, .spot-ring { animation: none; }
+  .beam, .is-on, .mini, .pass:hover, .pass:hover .hop, .chase, .panettone-spin, .grinch-pop, .zoom, .confetto, .is-winner, .crown, .winner, .wobble:hover, .spot-ring { animation: none; }
 }

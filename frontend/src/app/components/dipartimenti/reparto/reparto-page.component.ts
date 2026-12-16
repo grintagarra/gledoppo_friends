@@ -5,7 +5,9 @@ import { RouterLink } from '@angular/router';
 import { seeded } from '../../../core/geometry';
 import { Person } from '../../../core/models';
 import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { AvatarFaceComponent } from '../../shared/avatar/avatar-face.component';
 import { GrinchFaceComponent } from '../../shared/grinch-face/grinch-face.component';
+import { SchedaPersonaComponent } from '../../shared/scheda-persona/scheda-persona.component';
 import { OffertaIconComponent } from '../../shared/offerta-icon/offerta-icon.component';
 import { RepartiNavComponent } from '../reparti-nav/reparti-nav.component';
 import { buildInsegna } from './insegna';
@@ -28,7 +30,7 @@ const SPARKS = Array.from({ length: 30 }, (_, i) => {
  */
 @Component({
   selector: 'app-reparto-page',
-  imports: [AvatarComponent, GrinchFaceComponent, RepartiNavComponent, OffertaIconComponent, RouterLink],
+  imports: [AvatarComponent, AvatarFaceComponent, GrinchFaceComponent, SchedaPersonaComponent, RepartiNavComponent, OffertaIconComponent, RouterLink],
   templateUrl: './reparto-page.component.html',
   styleUrl: './reparto-page.component.scss',
 })
@@ -121,10 +123,20 @@ export class RepartoPageComponent {
     this.sceneLog.set('Colori originali ripristinati');
   }
 
-  /** lampadina dell'insegna: solo la propria (gli amministratori tutte) */
-  toggleBulb(id: number) {
-    if (this.auth.canEdit(id)) this.svc.toggle(id);
+  // --- lampadine dell'insegna: il clic apre la scheda della persona (lì c'è «Accendi/Spegni» per chi può)
+  /** persona con la scheda aperta, null = chiusa */
+  readonly scheda = signal<number | null>(null);
+  readonly schedaIds = computed(() => this.bulbs().map((b) => b.person.id));
+  apriScheda(id: number) {
+    this.scheda.set(id);
   }
+  /** lampadina sotto il mouse (o col focus): il suo volto si vede ingrandito */
+  readonly zoomId = signal<number | null>(null);
+  /** larghezza dell'etichetta «#LED nome» sotto il volto ingrandito, a occhio dalla lunghezza del testo (font 9.5) */
+  labelW(p: { led: number; name: string }) {
+    return Math.max(68, 16 + (String(p.led).length + 2 + p.name.length) * 5.7);
+  }
+  readonly zoomed = computed(() => this.bulbs().find((b) => b.person.id === this.zoomId()) ?? null);
 
   // --- badge
   readonly party = signal<number | null>(null);

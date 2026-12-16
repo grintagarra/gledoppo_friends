@@ -32,13 +32,17 @@
         } @else {
           <span class="mb-6 h-1 w-4 shrink-0 bg-[#b4862a]" aria-hidden="true"></span>
           <!-- vagone = un augurio: numero nella fila, autore e testo -->
-          <article class="wagon-bob relative mb-1 max-w-[22rem] shrink-0 rounded-lg border-2 pb-3 pt-2 shadow-lg shadow-black/40" [class]="w.grinch ? 'pl-9 pr-4' : 'pl-3 pr-9'"
+          <article class="wagon-bob relative mb-1 max-w-[22rem] shrink-0 rounded-lg border-2 pb-3 pt-2 shadow-lg shadow-black/40" [class]="w.grinch || w.person ? 'pl-9 ' + (w.grinch ? 'pr-4' : 'pr-9') : 'pl-3 pr-9'"
                    [class.is-new]="isNew(w)" [class.is-grinch]="w.grinch" [style.background]="w.wrap.box"
                    [style.border-color]="isNew(w) ? '#f0d283' : 'rgba(255,255,255,.22)'" [style.animation-delay]="$index * 0.21 + 's'">
             @if (w.grinch) {
               <ng-container *ngTemplateOutlet="grinchBody; context: { $implicit: w }" />
             } @else {
-              <span class="pointer-events-none absolute inset-y-0 right-4 w-2 opacity-70" [style.background]="w.wrap.ribbon" aria-hidden="true"></span>
+              @if (w.person; as p) {
+              <!-- volto di chi ha scritto (foto o avatar), che sporge a sinistra come la faccia del Grinch -->
+              <app-avatar [avatar]="p.avatar" [name]="p.name" [color]="p.color" [dept]="p.dept" class="absolute -left-6 top-1/2 size-12 -translate-y-1/2 ring-2 ring-[#f0d283] shadow-md shadow-black/40" aria-hidden="true" />
+            }
+            <span class="pointer-events-none absolute inset-y-0 right-4 w-2 opacity-70" [style.background]="w.wrap.ribbon" aria-hidden="true"></span>
               <span class="absolute -top-3 right-2 text-sm" aria-hidden="true">🎀</span>
               <p class="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-white/75">
                 <span class="rounded bg-black/25 px-1.5 py-px font-mono tabular-nums text-white">n° {{ w.n }}</span><span>{{ w.author }}</span>
@@ -64,11 +68,15 @@
   @if (crash(); as c) {
     @for (x of [c]; track x.id) {
       <div class="drop-zone pointer-events-none absolute bottom-[1.1rem] left-1/2 z-20 -translate-x-1/2" aria-hidden="true">
-        <article [class.is-grinch]="x.grinch" class="drop relative max-w-[min(22rem,80vw)] rounded-lg border-2 border-[#f0d283] pb-3 pt-2 shadow-2xl shadow-black/60" [class]="x.grinch ? 'pl-9 pr-4' : 'pl-3 pr-9'"
+        <article [class.is-grinch]="x.grinch" class="drop relative max-w-[min(22rem,80vw)] rounded-lg border-2 border-[#f0d283] pb-3 pt-2 shadow-2xl shadow-black/60" [class]="x.grinch || x.person ? 'pl-9 ' + (x.grinch ? 'pr-4' : 'pr-9') : 'pl-3 pr-9'"
                  [style.background]="x.wrap.box">
           @if (x.grinch) {
             <ng-container *ngTemplateOutlet="grinchBody; context: { $implicit: x }" />
           } @else {
+            @if (x.person; as p) {
+              <!-- volto di chi ha scritto (foto o avatar), che sporge a sinistra come la faccia del Grinch -->
+              <app-avatar [avatar]="p.avatar" [name]="p.name" [color]="p.color" [dept]="p.dept" class="absolute -left-6 top-1/2 size-12 -translate-y-1/2 ring-2 ring-[#f0d283] shadow-md shadow-black/40" aria-hidden="true" />
+            }
             <span class="pointer-events-none absolute inset-y-0 right-4 w-2 opacity-70" [style.background]="x.wrap.ribbon"></span>
             <span class="absolute -top-3 right-2 text-sm">🎀</span>
             <p class="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-white/75">

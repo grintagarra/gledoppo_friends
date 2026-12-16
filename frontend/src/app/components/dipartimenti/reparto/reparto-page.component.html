@@ -46,6 +46,8 @@
             <stop offset=".3" stop-color="#fff" stop-opacity=".15" />
             <stop offset="1" stop-color="#000" stop-opacity=".35" />
           </radialGradient>
+          <!-- ritaglio rotondo dei volti nelle lampadine (coordinate dell'avatar) -->
+          <clipPath id="ins-volto"><circle cx="32" cy="31" r="25" /></clipPath>
           <filter id="ins-bloom" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7" /></filter>
         </defs>
         @for (d of insegna().paths; track $index) {
@@ -62,12 +64,11 @@
         }
         @for (b of bulbs(); track b.person.id) {
           <g class="bulb" [class.is-on]="b.person.on" [class.is-picked]="spot() === b.person.id" [style.animation-delay]="$index * -0.21 + 's'"
-             [class.is-locked]="!auth.canEdit(b.person.id)" [class.is-mine]="auth.user()?.id === b.person.id"
-             [attr.role]="auth.canEdit(b.person.id) ? 'button' : 'img'" [attr.tabindex]="auth.canEdit(b.person.id) ? 0 : -1"
-             [attr.aria-label]="b.person.name + (b.person.on ? ', in scena' : ', dietro le quinte')"
-             (click)="toggleBulb(b.person.id)" (keydown.enter)="toggleBulb(b.person.id)"
-             (keydown.space)="$event.preventDefault(); toggleBulb(b.person.id)">
-            <title>{{ b.person.name }}{{ b.person.on ? ' · in scena' : ' · dietro le quinte' }}</title>
+             [class.is-mine]="auth.user()?.id === b.person.id" role="button" tabindex="0"
+             [attr.aria-label]="b.person.name + (b.person.on ? ', in scena' : ', dietro le quinte') + ': apri la scheda'"
+             (click)="apriScheda(b.person.id)" (keydown.enter)="apriScheda(b.person.id)"
+             (keydown.space)="$event.preventDefault(); apriScheda(b.person.id)"
+             (mouseenter)="zoomId.set(b.person.id)" (mouseleave)="zoomId.set(null)" (focus)="zoomId.set(b.person.id)" (blur)="zoomId.set(null)">
             @if (b.person.on) {
               <circle [attr.cx]="b.x" [attr.cy]="b.y" r="17" [attr.fill]="b.person.color" opacity=".8" filter="url(#ins-bloom)" />
             }
@@ -78,14 +79,46 @@
             <circle [attr.cx]="b.x" [attr.cy]="b.y" r="8.5" [attr.fill]="b.person.on ? b.person.color : '#1f3516'" />
             @if (!b.person.on) {
               <g [attr.transform]="'translate(' + b.x + ' ' + (b.y + 0.5) + ') scale(.36)'" pointer-events="none"><g appGrinchFace class="grinch-pop" /></g>
+              <circle [attr.cx]="b.x" [attr.cy]="b.y" r="8.5" fill="url(#ins-glass)" pointer-events="none" />
+            } @else {
+              <!-- accesa: volto della persona (foto o avatar) sul colore della sua luce -->
+              <svg [attr.x]="b.x - 14" [attr.y]="b.y - 14" width="28" height="28" viewBox="7 6 50 50" pointer-events="none" overflow="hidden">
+                <g clip-path="url(#ins-volto)">
+                  <rect x="7" y="6" width="50" height="50" [attr.fill]="b.person.color" />
+                  <g appAvatarFace [avatar]="b.person.avatar" [dept]="b.person.dept" [name]="b.person.name" [fotoR]="18" />
+                </g>
+              </svg>
+              <circle [attr.cx]="b.x" [attr.cy]="b.y" r="14" fill="url(#ins-glass)" opacity=".3" pointer-events="none" />
+              <circle [attr.cx]="b.x" [attr.cy]="b.y" r="14" fill="none" stroke="#d4a437" stroke-width="2" pointer-events="none" />
             }
-            <circle [attr.cx]="b.x" [attr.cy]="b.y" r="8.5" fill="url(#ins-glass)" pointer-events="none" />
             @if (!auth.admin() && auth.user()?.id === b.person.id) {
               <!-- la mia lampadina -->
               <circle [attr.cx]="b.x" [attr.cy]="b.y" r="15" fill="none" stroke="#7fe0a8" stroke-width="2.5" stroke-dasharray="4 3" class="mine-ring" pointer-events="none" />
             }
           </g>
         }
+      <!-- volto ingrandito della lampadina sotto il mouse (o col focus): sopra a tutte, così non lo coprono le vicine -->
+      @if (zoomed(); as z) {
+        <g class="zoom" pointer-events="none" [style.transform-origin]="z.x + 'px ' + z.y + 'px'">
+          <circle [attr.cx]="z.x" [attr.cy]="z.y" r="36" fill="#000" opacity=".45" filter="url(#ins-bloom)" />
+          @if (z.person.on) {
+            <circle [attr.cx]="z.x" [attr.cy]="z.y" r="38" [attr.fill]="z.person.color" opacity=".7" filter="url(#ins-bloom)" />
+            <svg [attr.x]="z.x - 30" [attr.y]="z.y - 30" width="60" height="60" viewBox="7 6 50 50" overflow="hidden">
+              <g clip-path="url(#ins-volto)">
+                <rect x="7" y="6" width="50" height="50" [attr.fill]="z.person.color" />
+                <g appAvatarFace [avatar]="z.person.avatar" [dept]="z.person.dept" [name]="z.person.name" [fotoR]="20" />
+              </g>
+            </svg>
+          } @else {
+            <circle [attr.cx]="z.x" [attr.cy]="z.y" [attr.r]="30" fill="#1f3516" />
+            <g [attr.transform]="'translate(' + z.x + ' ' + (z.y + 1) + ') scale(1.27)'"><g appGrinchFace /></g>
+          }
+          <circle [attr.cx]="z.x" [attr.cy]="z.y" [attr.r]="30" fill="none" stroke="#f0d283" stroke-width="2.5" />
+          <!-- numero del LED e nome sotto il volto (l'etichetta si allarga col nome) -->
+          <rect [attr.x]="z.x - labelW(z.person) / 2" [attr.y]="z.y + 26" [attr.width]="labelW(z.person)" height="15" rx="7.5" fill="#16060a" stroke="#d4a437" stroke-width="1" />
+          <text [attr.x]="z.x" [attr.y]="z.y + 37" text-anchor="middle" font-size="9.5" font-weight="700" fill="#f6e4ad"><tspan fill="#f0d283" font-family="ui-monospace, monospace">#{{ z.person.led }}</tspan> {{ z.person.name }}</text>
+        </g>
+      }
       </svg>
       <h1 class="mt-3 font-serif text-3xl font-semibold italic text-[#f6e4ad] sm:text-4xl">{{ reparto().title }}</h1>
       <p class="mt-2 max-w-xl text-sm text-[#e7a3ad] sm:text-base">{{ reparto().intro }}</p>
@@ -150,7 +183,7 @@
     } @else if (auth.user(); as u) {
       @if (u.dept === reparto().slug) {
         <p class="mx-auto mt-6 max-w-xl rounded-full border border-[#d4a437]/30 bg-[#1c0a10]/80 px-5 py-2 text-center text-sm text-[#f6e4ad]">
-          ✦ Tocca la <b class="text-[#f0d283]">tua</b> lampadina o la tua scheda per accendere la tua luce, {{ u.name }}.
+          ✦ Tocca la <b class="text-[#f0d283]">tua</b> lampadina (si apre la tua scheda) o la tua scheda del cast per accendere la tua luce, {{ u.name }}.
         </p>
       }
     } @else {
@@ -216,7 +249,7 @@
 
           <div class="flex gap-3 p-4">
             @if (p.on) {
-              <app-avatar [avatar]="p.avatar" [color]="p.color" [dept]="p.dept" class="hop size-20 shrink-0 rounded-full ring-2 ring-[#f0d283] ring-offset-2 ring-offset-[#2c0d16] transition" />
+              <app-avatar [avatar]="p.avatar" [name]="p.name" [color]="p.color" [dept]="p.dept" class="hop size-20 shrink-0 rounded-full ring-2 ring-[#f0d283] ring-offset-2 ring-offset-[#2c0d16] transition" />
             } @else {
               <!-- luce spenta: al posto dell'avatar spunta il Grinch -->
               <div class="hop grinch-pop grid size-20 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_40%,#24401a,#0f1c0b)]
@@ -290,3 +323,6 @@
     </section>
   </main>
 </div>
+
+<!-- scheda della persona, aperta dalle lampadine dell'insegna -->
+<app-scheda-persona [ids]="schedaIds()" [(selected)]="scheda" />

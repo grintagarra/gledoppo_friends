@@ -1,20 +1,7 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { DEPARTMENTS, DEPT_COLOR } from '../../../core/departments';
+import { DEPARTMENTS } from '../../../core/departments';
 import { LightsService } from '../../../core/lights.service';
-import { Person } from '../../../core/models';
-import { REPARTI } from '../../dipartimenti/reparti';
-import { Profilo } from '../../dipartimenti/reparto/reparto.model';
-import { AvatarComponent } from '../../shared/avatar/avatar.component';
-
-/** carta da regalo e nastro per reparto */
-const WRAP: Record<string, { box: string; lid: string; ribbon: string }> = {
-  it: { box: DEPT_COLOR['it'], lid: '#a11f33', ribbon: '#f0d283' },
-  'mkt-qa': { box: DEPT_COLOR['mkt-qa'], lid: '#17704a', ribbon: '#f0d283' },
-  'area-tecnica': { box: DEPT_COLOR['area-tecnica'], lid: '#1d4f8f', ribbon: '#f6e4ad' },
-  gare: { box: DEPT_COLOR['gare'], lid: '#c48d1a', ribbon: '#a8283d' },
-  amministrazione: { box: DEPT_COLOR['amministrazione'], lid: '#763890', ribbon: '#f6e4ad' },
-  owner: { box: DEPT_COLOR['owner'], lid: '#ddd6c4', ribbon: '#c0273d' },
-};
+import { SchedaDati, SchedaPersonaComponent, WRAP, schedaDi } from '../../shared/scheda-persona/scheda-persona.component';
 
 /** scia di polvere di stelle dietro la slitta */
 const TRAIL = Array.from({ length: 16 }, (_, i) => ({
@@ -41,14 +28,8 @@ const BURST = Array.from({ length: 14 }, (_, k) => {
   };
 });
 
-export interface Regalo {
-  person: Person;
-  dept: string;
-  deptName: string;
-  pass: string;
-  profile: Profilo;
-  wrap: { box: string; lid: string; ribbon: string };
-}
+/** un regalo = la scheda di una persona */
+export type Regalo = SchedaDati;
 
 /**
  * La slitta di Babbo Natale: arriva da sinistra e si schianta contro il palazzo di IPM; dall'urto escono i regali, uno per ogni persona di IPM (luci di scorta escluse).
@@ -56,8 +37,7 @@ export interface Regalo {
  */
 @Component({
   selector: 'app-slitta',
-  imports: [AvatarComponent],
-  host: { '(document:keydown)': 'onKey($event)' },
+  imports: [SchedaPersonaComponent],
   templateUrl: './slitta.component.html',
   styleUrl: './slitta.component.scss',
 })
@@ -116,7 +96,7 @@ export class SlittaComponent {
   play() {
     this.clear();
     this.launched.set(false);
-    this.selected.set(null);
+    this.selectedId.set(null);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.phase.set('done');
       this.launched.set(true);
@@ -151,24 +131,13 @@ export class SlittaComponent {
   }
 
   /** i regali, in ordine ascendente di LED (scorta escluse) */
-  readonly regali = computed<Regalo[]>(() => {
-    return this.svc
+  readonly regali = computed<Regalo[]>(() =>
+    this.svc
       .byLed() // già ordinate per LED crescente
       .filter((p) => p.dept !== 'scorta')
-      .map((person) => {
-        const d = DEPARTMENTS.find((x) => x.slug === person.dept);
-        const r = REPARTI.find((x) => x.slug === person.dept);
-        const deptName = d?.name ?? person.dept;
-        return {
-          person,
-          dept: person.dept,
-          deptName,
-          pass: r?.pass ?? deptName,
-          profile: r?.profili[person.name] ?? r?.profiloBase ?? { classe: deptName, power: '', weakness: '' },
-          wrap: WRAP[person.dept] ?? WRAP['it'],
-        };
-      });
-  });
+      .map(schedaDi),
+  );
+  readonly regaloIds = computed(() => this.regali().map((g) => g.person.id));
   readonly legenda = DEPARTMENTS.map((d) => ({ ...d, wrap: WRAP[d.slug] }));
   readonly trail = TRAIL;
   readonly burst = BURST;
@@ -183,12 +152,8 @@ export class SlittaComponent {
     return `${((i * 97) % 540) - 270}deg`;
   }
 
-  /** regalo aperto (indice in regali), null se nessuno */
-  readonly selected = signal<number | null>(null);
-  readonly current = computed(() => {
-    const i = this.selected();
-    return i === null ? null : this.regali()[i] ?? null;
-  });
+  /** persona del regalo aperto (id), null se nessuno */
+  readonly selectedId = signal<number | null>(null);
   /** regali già scartati */
   readonly unwrapped = signal(new Set<number>());
 
@@ -207,26 +172,13 @@ export class SlittaComponent {
   }
 
   show(i: number) {
-    this.selected.set(i);
     const id = this.regali()[i]?.person.id;
-    if (id !== undefined) this.unwrapped.update((s) => new Set(s).add(id));
+    if (id === undefined) return;
+    this.selectedId.set(id);
+    this.markUnwrapped(id);
   }
 
-  step(delta: number) {
-    const n = this.regali().length;
-    const i = this.selected();
-    if (i === null || !n) return;
-    this.show((i + delta + n) % n);
-  }
-
-  close() {
-    this.selected.set(null);
-  }
-
-  onKey(e: KeyboardEvent) {
-    if (this.selected() === null) return;
-    if (e.key === 'Escape') this.close();
-    else if (e.key === 'ArrowRight') this.step(1);
-    else if (e.key === 'ArrowLeft') this.step(-1);
+  markUnwrapped(id: number) {
+    this.unwrapped.update((s) => new Set(s).add(id));
   }
 }

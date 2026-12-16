@@ -175,7 +175,7 @@
             @for (p of filteredPeople(); track p.id) {
               <li class="flex items-center gap-2.5 py-2">
                 <span class="w-6 shrink-0 font-mono text-[11px] text-alpine-300">#{{ p.led }}</span>
-                <app-avatar [avatar]="p.avatar" [color]="p.color" [dept]="p.dept" class="size-9 shrink-0 ring-1 ring-gold-400/30" [title]="p.desc" />
+                <app-avatar [avatar]="p.avatar" [name]="p.name" [color]="p.color" [dept]="p.dept" class="size-9 shrink-0 ring-1 ring-gold-400/30" [title]="p.desc" />
                 <input type="color" [value]="p.color" (change)="svc.update(p.id, { color: $any($event.target).value })"
                        [attr.aria-label]="'Colore di ' + p.name"
                        class="size-8 shrink-0 cursor-pointer rounded-full border-2 bg-transparent p-0 transition

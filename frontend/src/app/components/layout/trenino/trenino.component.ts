@@ -2,6 +2,8 @@ import { Component, DestroyRef, computed, effect, inject, signal, untracked } fr
 import { LightsService } from '../../../core/lights.service';
 import { NgTemplateOutlet } from '@angular/common';
 import { GrinchFaceComponent } from '../../shared/grinch-face/grinch-face.component';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { Person } from '../../../core/models';
 
 /**
  * Il trenino degli auguri, «Polo Nord Express»: un solo treno con tutti gli auguri in fila, in ordine di arrivo.
@@ -44,13 +46,15 @@ export interface Vagone {
   at: string;
   grinch: boolean;
   wrap: { box: string; ribbon: string };
+  /** chi l'ha scritto (cercato per nome): il suo volto, foto o disegno, sul vagone; assente per «Anonimo» o nomi che non ci sono più */
+  person?: Person;
 }
 
 type Item = { loco: true } | ({ loco: false } & Vagone);
 
 @Component({
   selector: 'app-trenino',
-  imports: [GrinchFaceComponent, NgTemplateOutlet],
+  imports: [GrinchFaceComponent, NgTemplateOutlet, AvatarComponent],
   templateUrl: './trenino.component.html',
   styleUrl: './trenino.component.scss',
 })
@@ -58,11 +62,12 @@ export class TreninoComponent {
   private readonly svc = inject(LightsService);
 
   /** tutti gli auguri in ordine di arrivo; n = posizione nella fila (offset), da 1 */
-  readonly vagoni = computed<Vagone[]>(() =>
-    [...this.svc.messages()]
+  readonly vagoni = computed<Vagone[]>(() => {
+    const byName = new Map(this.svc.people().map((p) => [p.name, p]));
+    return [...this.svc.messages()]
       .sort((a, b) => a.id - b.id)
-      .map((m, i) => ({ id: m.id, n: i + 1, author: m.author || 'Anonimo', text: m.text, words: m.text.split(' '), at: m.at, grinch: !!m.grinch, wrap: m.grinch ? GRINCH : WRAP[i % WRAP.length] })),
-  );
+      .map((m, i) => ({ id: m.id, n: i + 1, author: m.author || 'Anonimo', text: m.text, words: m.text.split(' '), at: m.at, grinch: !!m.grinch, wrap: m.grinch ? GRINCH : WRAP[i % WRAP.length], person: byName.get(m.author) }));
+  });
   readonly last = computed(() => this.vagoni().at(-1) ?? null);
 
   /** un solo treno: locomotiva + ultimi auguri in fila (ripetuto se corto, raddoppiato per girare senza stacchi) */
