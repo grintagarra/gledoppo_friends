@@ -1,0 +1,671 @@
+{
+  "brightness": 115,
+  "people": [
+    {
+      "id": 1,
+      "name": "Martina A.",
+      "led": 0,
+      "color": "#a8283d",
+      "on": true,
+      "dept": "mkt-qa",
+      "desc": "Ha certificato ISO 9001 anche la slitta di Babbo Natale: ora le renne compilano il modulo di non conformità.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Irene",
+      "led": 1,
+      "color": "#f0d283",
+      "on": true,
+      "dept": "mkt-qa",
+      "desc": "Inventa campagne con più fantasia di un elfo creativo e intanto fa HR: ha già fatto il colloquio a tutte le renne.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "sciarpa",
+        "eyes": "verdi"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Francesca S.",
+      "led": 2,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "amministrazione",
+      "desc": "COO del Polo Nord: sa quante renne sono in volo, quanti pacchi mancano e chi ha mangiato l'ultimo biscotto. Non le scappa nulla, nemmeno Babbo Natale.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "sciarpa",
+        "hair": "biondi"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Maurizio",
+      "led": 3,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "amministrazione",
+      "desc": "Gestisce l'IT come Babbo Natale la lista dei buoni: tutto su un foglio, controllato due volte.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Francesca B.",
+      "led": 4,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "gare",
+      "desc": "Prepara un'offerta di gara più in fretta di quanto Babbo Natale incarti un regalo.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "sciarpa",
+        "hair": "biondi"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Martina C.",
+      "led": 5,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "gare",
+      "desc": "Non perde una scadenza nemmeno la notte di Natale: il calendario dell'Avvento è il suo cronoprogramma.",
+      "avatar": {
+        "kind": "donna",
+        "acc": ""
+      }
+    },
+    {
+      "id": 7,
+      "name": "Roberta",
+      "led": 6,
+      "color": "#00e676",
+      "on": true,
+      "dept": "gare",
+      "desc": "Controlla la documentazione come un elfo controlla la lista dei buoni e dei cattivi: due volte, minimo.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "sciarpa"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Maria",
+      "led": 7,
+      "color": "#00b0ff",
+      "on": true,
+      "dept": "gare",
+      "desc": "Raccoglie requisiti e allegati come le renne raccolgono il fieno: instancabile, anche sotto la neve.",
+      "avatar": {
+        "kind": "donna",
+        "acc": ""
+      }
+    },
+    {
+      "id": 9,
+      "name": "Macwell",
+      "led": 8,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "it",
+      "desc": "Ha modellato in IFC tutta la slitta di Babbo Natale, sensori compresi: renne e sacco sempre sotto controllo.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali",
+        "skin": "mulatta"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Giuseppe B.",
+      "led": 9,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "it",
+      "desc": "Java Master del Polo Nord: compila la lista dei regali in un solo build, senza NullPointerException e senza nemmeno un elfo in debug.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Victor",
+      "led": 10,
+      "color": "#00e676",
+      "on": true,
+      "dept": "it",
+      "desc": "Disegna flussi e processi della slitta: dal magazzino al camino senza un collo di bottiglia.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "",
+        "skin": "mulatta"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Jessica",
+      "led": 11,
+      "color": "#00b0ff",
+      "on": true,
+      "dept": "it",
+      "desc": "Usa Tailwind come Thor il suo martello: un colpo e tutto il sito brilla. Solo lei è degna di sollevarlo.",
+      "avatar": {
+        "kind": "donna",
+        "acc": ""
+      }
+    },
+    {
+      "id": 13,
+      "name": "Antonio",
+      "led": 12,
+      "color": "#d500f9",
+      "on": true,
+      "dept": "it",
+      "desc": "Il suo motto è «non siamo 10 dita»: nemmeno gli elfi incartano cento regali tutti insieme.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali",
+        "beard": true
+      }
+    },
+    {
+      "id": 14,
+      "name": "Harold",
+      "led": 13,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "it",
+      "desc": "Responsabile «lavaggio mani» del laboratorio: nessun elfo tocca un regalo senza sapone.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "sciarpa",
+        "skin": "mulatta"
+      }
+    },
+    {
+      "id": 15,
+      "name": "Giuseppe P.",
+      "led": 14,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "it",
+      "desc": "Allena LLM a scrivere letterine a Babbo Natale e trova un POV anche sotto l'albero.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 16,
+      "name": "Alessandro G.",
+      "led": 15,
+      "color": "#00e676",
+      "on": true,
+      "dept": "it",
+      "desc": "Bob aggiustatutto: ripara la slitta, il router e pure le lucine che si fulminano.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": ""
+      }
+    },
+    {
+      "id": 17,
+      "name": "Claudia",
+      "led": 16,
+      "color": "#00b0ff",
+      "on": true,
+      "dept": "it",
+      "desc": "Veglia sui gas fluorurati del Polo Nord: ogni perdita registrata e il ghiaccio non si scioglie.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 18,
+      "name": "Davide",
+      "led": 17,
+      "color": "#d500f9",
+      "on": true,
+      "dept": "it",
+      "desc": "Tiene accesi i server del Polo Nord (e altro): uptime al 100% anche a meno trenta.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 19,
+      "name": "Alessandro D.",
+      "led": 18,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Ha modellato in BIM il laboratorio degli elfi: ogni camino ha il suo codice IFC.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 20,
+      "name": "Daniele B.",
+      "led": 19,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Progetta in Revit casette di pan di zenzero a norma antisismica.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 21,
+      "name": "Saverio",
+      "led": 20,
+      "color": "#00e676",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Esporta in IFC anche la slitta: Babbo Natale la ispeziona col visore prima di partire.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 22,
+      "name": "Giulia",
+      "led": 21,
+      "color": "#00b0ff",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Regina della clash detection tra renne e comignoli: zero interferenze garantite.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 23,
+      "name": "Daniele C.",
+      "led": 22,
+      "color": "#d500f9",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Programma i PLC Schneider del Polo Nord: un Modicon e le luci dell'albero si accendono in ladder.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 24,
+      "name": "Alessandro R.",
+      "led": 23,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Misura la neve sul tetto e aggiorna il modello BIM in tempo reale.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 25,
+      "name": "Emanuela",
+      "led": 24,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Trasforma ogni schizzo in un modello 3D più ordinato del magazzino giocattoli.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "occhiali"
+      }
+    },
+    {
+      "id": 26,
+      "name": "Paolo",
+      "led": 25,
+      "color": "#00e676",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Il suo LOD è così alto che nel modello si vedono anche i fiocchi di neve.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 27,
+      "name": "Albert",
+      "led": 26,
+      "color": "#00b0ff",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Converte qualsiasi file in IFC più in fretta di una renna che fa il giro del mondo.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco",
+        "hair": "biondi"
+      }
+    },
+    {
+      "id": 28,
+      "name": "Andrea",
+      "led": 27,
+      "color": "#d500f9",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Allinea livelli e griglie come le palline sull'albero: tutto perfettamente in bolla.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 29,
+      "name": "Loris",
+      "led": 28,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Federa i modelli di tutto il team: il suo Revit non va mai in letargo.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 30,
+      "name": "Daniele V.",
+      "led": 29,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "area-tecnica",
+      "desc": "Ha messo il cappello di Babbo Natale anche alle famiglie Revit.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "casco"
+      }
+    },
+    {
+      "id": 31,
+      "name": "Lorenzo",
+      "led": 30,
+      "color": "#ff2d55",
+      "on": true,
+      "dept": "owner",
+      "desc": "Il Babbo Natale dell'azienda: cerca di mettere d'accordo elfi, renne e perfino il Grinch.",
+      "avatar": {
+        "kind": "uomo",
+        "acc": "",
+        "hair": "biondi"
+      }
+    },
+    {
+      "id": 32,
+      "name": "Silvia",
+      "led": 31,
+      "color": "#ffcc00",
+      "on": true,
+      "dept": "owner",
+      "desc": "Guardiana del budget: anche Babbo Natale deve presentarle tre preventivi prima di comprare i regali.",
+      "avatar": {
+        "kind": "donna",
+        "acc": "corona",
+        "hair": "biondi"
+      }
+    },
+    {
+      "id": 33,
+      "name": "Stellina 1",
+      "led": 32,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 34,
+      "name": "Stellina 2",
+      "led": 33,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 35,
+      "name": "Stellina 3",
+      "led": 34,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 36,
+      "name": "Stellina 4",
+      "led": 35,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 37,
+      "name": "Stellina 5",
+      "led": 36,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 38,
+      "name": "Stellina 6",
+      "led": 37,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 39,
+      "name": "Stellina 7",
+      "led": 38,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 40,
+      "name": "Stellina 8",
+      "led": 39,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 41,
+      "name": "Stellina 9",
+      "led": 40,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 42,
+      "name": "Stellina 10",
+      "led": 41,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 43,
+      "name": "Stellina 11",
+      "led": 42,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 44,
+      "name": "Stellina 12",
+      "led": 43,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 45,
+      "name": "Stellina 13",
+      "led": 44,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 46,
+      "name": "Stellina 14",
+      "led": 45,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 47,
+      "name": "Stellina 15",
+      "led": 46,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 48,
+      "name": "Stellina 16",
+      "led": 47,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 49,
+      "name": "Stellina 17",
+      "led": 48,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    },
+    {
+      "id": 50,
+      "name": "Stellina 18",
+      "led": 49,
+      "color": "#fff3c4",
+      "on": false,
+      "dept": "scorta",
+      "desc": "Luce di scorta: brilla per chi arriverà il prossimo Natale.",
+      "avatar": {
+        "kind": "stella",
+        "acc": ""
+      }
+    }
+  ],
+  "effect": {
+    "fx": 0,
+    "sx": 128,
+    "ix": 128,
+    "pal": 0
+  }
+}
