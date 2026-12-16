@@ -5,6 +5,7 @@
 //   qr-poster-a4.pdf   un reparto per foglio, QR grande da appendere
 //   qr-quadrati.pdf    quadrati 40 × 40 mm da ritagliare (una riga per reparto, 2 fogli), QR 24 mm
 //   qr-quadrati-singoli.pdf  un quadrato 40 × 40 mm per reparto + uno «IPM Game» accanto a ognuno, su un foglio
+//   qr-home-pin.pdf    QR della home e, sotto, i PIN per reparto (da pin-persone.csv, amministratori esclusi): riservato
 // (più i .html da cui sono generati; i PDF servono Chrome/Chromium, CHROME=/percorso per sceglierlo).
 // Se cambia l'indirizzo del server, rilanciare con quello nuovo e ristampare.
 import fs from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import QRCode from 'qrcode';
 import { DEPARTMENTS } from '../src/store.js';
+import { ADMINS } from '../src/auth.js';
 
 const NAMES = { it: 'IT', 'mkt-qa': 'MKT-QA', 'area-tecnica': 'Area Tecnica', gare: 'Gare', amministrazione: 'Amministrazione', owner: 'Owner' };
 const base = (process.argv[2] ?? '').replace(/\/+$/, '');
@@ -142,8 +144,63 @@ const quadratiSingoli = page('QR code dei reparti – un quadrato 40 × 40 mm pe
   <div class="row">${cards.map((c) => square(c) + (hasIpmGame ? ipmGame : '')).join('')}</div>
 </main>`);
 
+// 5) home + PIN: un foglio A4 con il QR della home e sotto, per reparto, il PIN di ogni persona (da qr/pin-persone.csv).
+// Gli amministratori (ADMINS) non sono nell'elenco. Contiene i PIN: è riservato, non va appeso.
+const homeUrl = `${base}/`;
+const homeSvg = await QRCode.toString(homeUrl, { ...opts, type: 'svg' });
+await QRCode.toFile(path.join(out, 'home.png'), homeUrl, { ...opts, width: 1024 });
+await fs.writeFile(path.join(out, 'home.svg'), homeSvg);
+const csvPin = await fs.readFile(path.join(out, 'pin-persone.csv'), 'utf8').catch(() => '');
+const pinRows = csvPin.trim().split(/\r?\n/).slice(1).map((l) => l.split(';')).filter((r) => r.length >= 3 && !ADMINS.includes(r[0]));
+if (!pinRows.length) console.log('qr/pin-persone.csv non trovato o vuoto: qr-home-pin senza PIN.');
+// solo su questo foglio: le persone di Owner stanno nel riquadro di Amministrazione (il loro reparto vero non cambia)
+const PIN_GROUP = { owner: 'amministrazione' };
+const pinGroup = (dept) => PIN_GROUP[dept] ?? dept;
+// a destra Area Tecnica (il reparto più grande), a sinistra gli altri, due per riga
+const PIN_DESTRA = 'area-tecnica';
+const pinBox = (g) => `      <section class="dept"><h3>${esc(g.name)}</h3><table>${g.people.map(([nome, , pin]) => `<tr><td>${esc(nome)}</td><td class="pin">${esc(pin)}</td></tr>`).join('')}</table></section>`;
+const pinGroups = cards.map((c) => ({ ...c, people: pinRows.filter(([, dept]) => pinGroup(dept) === c.slug) })).filter((g) => g.people.length);
+const homePin = page('IPM – QR della home e PIN per reparto', `
+  @page { size: A4; margin: 0; }
+  .sheet { width: 210mm; height: 297mm; padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; }
+  .head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+  .kicker { font-size: 15pt; }
+  h1 { margin: 0; font-size: 26pt; letter-spacing: .5px; }
+  .qr svg { width: 72mm; height: 72mm; }
+  .url { font-size: 10pt; }
+  .rule { width: 100%; margin: 6mm 0 5mm; border: 0; border-top: .6mm solid #a8283d; box-shadow: 0 1mm 0 #d4a437; }
+  h2.sub { font-size: 14pt; margin-bottom: 4mm; }
+  .depts { width: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: 4mm; align-items: start; }
+  .depts .col { display: grid; gap: 4mm; align-items: start; }
+  .depts .sx { grid-template-columns: 1fr 1fr; }
+  .dept { border: .4mm solid #a8283d; border-radius: 3mm; padding: 2.5mm 3.5mm 3mm; break-inside: avoid; }
+  .dept h3 { margin: 0 0 1.5mm; font-size: 12pt; color: #a8283d; border-bottom: .3mm solid #d4a437; padding-bottom: 1mm; }
+  .dept table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  .dept td { padding: .7mm 0; }
+  .dept td.pin { text-align: right; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-weight: bold; letter-spacing: 1px; }
+  .foot { margin-top: auto; font: 8.5pt system-ui, sans-serif; color: #6b4a50; text-align: center; }
+`, `<main class="sheet">
+  <div class="head">
+    <p class="kicker">Buon Natale da IPM</p>
+    <h1>L'albero delle luci</h1>
+    <div class="qr">${homeSvg}</div>
+    <p class="url">${esc(homeUrl)}</p>
+  </div>
+  <hr class="rule">
+  <h2 class="sub">PIN personali per reparto</h2>
+  <div class="depts">
+    <div class="col sx">
+${pinGroups.filter((g) => g.slug !== PIN_DESTRA).map(pinBox).join('\n')}
+    </div>
+    <div class="col dx">
+${pinGroups.filter((g) => g.slug === PIN_DESTRA).map(pinBox).join('\n')}
+    </div>
+  </div>
+  <p class="foot">Riservato: contiene i PIN personali. Ognuno entra con il proprio PIN dalla home (🔑) o dal QR del suo reparto.</p>
+</main>`);
+
 await fs.rm(path.join(out, 'qr-reparti.html'), { force: true });
-const files = { 'qr-cartellini.html': cartellini, 'qr-poster-a4.html': poster, 'qr-quadrati.html': quadrati, 'qr-quadrati-singoli.html': quadratiSingoli };
+const files = { 'qr-cartellini.html': cartellini, 'qr-poster-a4.html': poster, 'qr-quadrati.html': quadrati, 'qr-quadrati-singoli.html': quadratiSingoli, 'qr-home-pin.html': homePin };
 for (const [name, html] of Object.entries(files)) await fs.writeFile(path.join(out, name), html);
 
 // PDF pronti da stampare, se c'è Chrome/Chromium (CHROME=/percorso per sceglierlo)

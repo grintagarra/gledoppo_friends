@@ -1,0 +1,11 @@
+.card-pop {
+  animation: card-pop .4s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@keyframes card-pop {
+  from { opacity: 0; transform: scale(.4) rotate(-6deg) translateY(40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-pop { animation: none; }
+}

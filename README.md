@@ -212,8 +212,9 @@ Ogni QR apre `http://<server>/<slug>`, che chiede il PIN. Il comando scrive in `
 | **`qr-poster-a4.pdf`** | 6 fogli A4, un reparto per foglio con QR grande (13,5 cm), da appendere |
 | **`qr-quadrati.pdf`** | 2 fogli A4 di quadrati 40 × 40 mm da ritagliare: una riga per reparto, 4 quadrati a riga; QR 24 mm con «Buon Natale da IPM» e il nome del reparto |
 | **`qr-quadrati-singoli.pdf`** | 1 foglio A4 con un quadrato 40 × 40 mm per reparto, ognuno affiancato da un quadrato «IPM Game» (QR già fatto in `qr/ipm-game.png`, usato così com'è): 12 in tutto |
-| `qr-cartellini.html`, `qr-poster-a4.html`, `qr-quadrati.html`, `qr-quadrati-singoli.html` | sorgenti dei PDF |
-| `<slug>.png`, `<slug>.svg` | i singoli QR, per usarli altrove |
+| **`qr-home-pin.pdf`** | 1 foglio A4 **riservato**: QR grande della home (`http://<server>/`) e sotto, per reparto, il PIN di ogni persona, **amministratori esclusi** e con Owner nel riquadro di Amministrazione; Area Tecnica a destra, gli altri reparti a sinistra, due per riga (letti da `qr/pin-persone.csv`: se i PIN cambiano, aggiornare il CSV e rilanciare). Da tenere per gli amministratori, non da appendere |
+| `qr-cartellini.html`, `qr-poster-a4.html`, `qr-quadrati.html`, `qr-quadrati-singoli.html`, `qr-home-pin.html` | sorgenti dei PDF |
+| `<slug>.png`, `<slug>.svg`, `home.png`, `home.svg` | i singoli QR (reparti e home), per usarli altrove |
 
 I PDF sono creati con Chrome/Chromium (`CHROME=/percorso` per sceglierlo); senza, si stampano gli `.html` dal
 browser. **Stampa al 100% (dimensione reale, non "adatta alla pagina")**, A4.
@@ -272,7 +273,7 @@ e con una copia prima (`state.json.bak-claudia`, poi `state.json.bak-schede`, ri
 Schede già aggiornate con il lavoro vero: Claudia (F-gas), Daniele C. (PLC Schneider), Macwell (slitta in IFC con i
 sensori), Jessica (Tailwind come il martello di Thor), Francesca S. (COO: non le scappa nulla).
 
-**Cappellino del reparto**: ogni persona porta il cappellino del proprio reparto (lo decide il reparto, non serve
+**Cappellino del reparto**: ogni persona **senza foto** porta il cappellino del proprio reparto sull'avatar disegnato (chi ha la foto no; lo decide il reparto, non serve
 impostarlo; occhiali e sciarpa restano accessori personali):
 
 | Reparto | Cappellino |
@@ -317,9 +318,9 @@ docker compose start backend      # copia di prima in /app/data/state.json.bak-a
 (home «IPM» e pagine dei reparti): ogni lampadina accesa mostra il volto, foto o disegno, con il colore scelto per la
 luce come sfondo (nelle lampadine la foto è più piccola, così attorno resta un anello largo del colore della luce;
 input `fotoR` di `g[appAvatarFace]`) e un anello dorato; spenta mostra il Grinch, nella home come nei reparti. La foto è
-ritagliata in un cerchio **centrato** (attorno resta un anello del colore della luce) e sopra la testa c'è il cappellino del
-reparto, intero. Sopra la foto resta il cappellino
-del reparto, più piccolo, in cima alla testa; gli accessori disegnati (occhiali, corona…) non si vedono più.
+ritagliata in un cerchio **centrato** (attorno resta un anello del colore della luce) con il viso al centro, **senza
+cappellino** del reparto, così la faccia si vede tutta; anche gli accessori disegnati (occhiali, corona…) non ci sono.
+Il cappellino resta solo a chi non ha la foto (avatar disegnato).
 Le foto stanno in **`frontend/public/volti/`**, una per persona, con il nome della persona in minuscolo, senza
 accenti, spazi e punti sostituiti da `-`, estensione `.png`:
 
@@ -340,12 +341,37 @@ accenti, spazi e punti sostituiti da `-`, estensione `.png`:
 | Saverio | `saverio.png` |
 | Silvia | `silvia.png` |
 | Macwell | `macwell.png` |
+| Albert | `albert.png` |
+| Alessandro D. | `alessandro-d.png` |
+| Alessandro R. | `alessandro-r.png` |
+| Andrea | `andrea.png` |
+| Antonio | `antonio.png` |
+| Daniele B. | `daniele-b.png` |
+| Emanuela | `emanuela.png` |
+| Francesca B. | `francesca-b.png` |
+| Giulia | `giulia.png` |
+| Irene | `irene.png` |
+| Lorenzo | `lorenzo.png` |
+| Martina C. | `martina-c.png` |
+| Maurizio | `maurizio.png` |
+| Harold | `harold.png` |
+
+Senza foto (hanno ancora l'avatar disegnato e il cappellino): Giuseppe P., Loris, Daniele V.
 
 Le foto così come sono arrivate (prima del ritaglio e del cambio di nome) restano in `volti-originali/`.
 
-Come prepararle: circa 256–400 px di larghezza, ritratto (più alta che larga va bene), **testa in alto e al centro**
-con poco spazio sopra: nel cerchio si vede la parte alta della foto (testa e barba, con il viso al centro), il resto è
-tagliato.
+**Volti centrati nella luce**: le foto in `public/volti/` sono quadrati 320 × 320 con il **viso al centro**, fatti da
+`scripts/centra-volti.py` partendo dalle foto come sono arrivate (già col nome giusto) in `volti-originali/da-centrare/`.
+Nello script, la tabella `VISI` dice per ogni foto dove sta il centro del viso (frazioni della foto) e, se serve, quanto
+stringere; una foto non in tabella viene centrata a metà. Il componente mostra comunque la foto centrata nel cerchio
+(`preserveAspectRatio="xMidYMid slice"`), quindi anche una foto non quadrata resta col centro nel cerchio.
+
+Per aggiungere o cambiare una foto: metterla in `volti-originali/da-centrare/<nome>.png`, se il viso non è al centro
+aggiungerla a `VISI`, poi
+```bash
+python3 scripts/centra-volti.py <nome>        # serve Pillow; senza nome rifà tutte le foto
+docker compose up -d --build frontend
+```
 Chi non ha la foto (o se il file manca: 404) vede l'avatar disegnato di prima. Per aggiungerne o cambiarne una
 serve la build del frontend: `docker compose up -d --build frontend`. Le foto sono visibili a tutti (le pagine sono
 aperte anche senza PIN). Codice: il volto è `g[appAvatarFace]` (`components/shared/avatar/avatar-face.component.ts`, con `fotoDi()`), un pezzo
