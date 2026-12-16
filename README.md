@@ -66,6 +66,9 @@ azzerano i vincitori da `/admin`.
 
 Un **solo treno** con tutti gli auguri in fila, in ordine di arrivo: ogni vagone (incartato da regalo) mostra il suo
 numero nella fila («n° 12»), l'autore e il testo; il più recente ha «NUOVO!». Passando il mouse sopra il treno si ferma.
+Il treno va al doppio della velocità di una volta; sotto c'è il pulsante **«🚂💨 Più veloce»** che lo accelera ancora a
+ogni clic: ×1 → ×1,5 → ×2 → ×3 → ×4, poi «🐢 Torna normale» riporta a ×1. Accelera da dove si trova, senza salti
+(`playbackRate` dell'animazione); la scelta resta salvata nel browser di chi la fa (non cambia per gli altri).
 Sul lato sinistro del vagone sporge il **volto di chi ha scritto** (la foto da `public/volti/` se c'è, altrimenti
 l'avatar disegnato, sul colore della sua luce), anche nel vagone che si schianta: l'autore si cerca per nome tra le persone,
 quindi chi non c'è più (o «Anonimo») resta senza volto. Il vagone del Grinch invece non cambia: mostra sempre la faccia del Grinch.

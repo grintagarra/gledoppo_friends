@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { LightsService } from '../../../core/lights.service';
 import { NgTemplateOutlet } from '@angular/common';
 import { GrinchFaceComponent } from '../../shared/grinch-face/grinch-face.component';
@@ -22,6 +22,17 @@ const WRAP = [
 /** vagone del Grinch: verde peloso */
 const GRINCH = { box: '#2f6b1c', ribbon: '#c0273d' };
 
+/** moltiplicatori del pulsante «Più veloce» */
+const SPEEDS = [1, 1.5, 2, 3, 4];
+const SPEED_KEY = 'trenino-velocita';
+function readSpeed() {
+  try {
+    const v = Number(localStorage.getItem(SPEED_KEY));
+    return SPEEDS.includes(v) ? v : 1;
+  } catch {
+    return 1;
+  }
+}
 const SHOWN = 20;
 const MIN_ITEMS = 6;
 /** per quanto l'augurio appena arrivato resta «in viaggio» (badge NUOVO! sul suo vagone) */
@@ -80,7 +91,21 @@ export class TreninoComponent {
     } while (one.length < MIN_ITEMS);
     return [...one, ...one];
   });
-  readonly duration = computed(() => `${Math.max(30, this.loop().reduce((n, w) => n + (w.loco ? 14 : w.text.length + 12), 0) * 0.16)}s`);
+  /** durata di un giro alla velocità normale (×1): già il doppio più veloce di prima (0,08 s per carattere, minimo 15 s) */
+  readonly duration = computed(() => `${Math.max(15, this.loop().reduce((n, w) => n + (w.loco ? 14 : w.text.length + 12), 0) * 0.08)}s`);
+
+  /** pulsante «Più veloce»: moltiplica la velocità (×1 → ×1,5 → ×2 → ×3 → ×4 → di nuovo ×1); resta salvato nel browser */
+  readonly speeds = SPEEDS;
+  readonly speed = signal(readSpeed());
+  private readonly track = viewChild<ElementRef<HTMLElement>>('track');
+  faster() {
+    const i = SPEEDS.indexOf(this.speed());
+    this.speed.set(SPEEDS[(i + 1) % SPEEDS.length]);
+    try { localStorage.setItem(SPEED_KEY, String(this.speed())); } catch { /* niente: vale finché la pagina è aperta */ }
+  }
+  isMax() {
+    return this.speed() === SPEEDS[SPEEDS.length - 1];
+  }
 
   /** augurio appena arrivato; null se nessuno in viaggio */
   readonly travelling = signal<Vagone | null>(null);
@@ -91,6 +116,13 @@ export class TreninoComponent {
   private seen = -1;
 
   constructor() {
+    // la velocità si cambia con playbackRate dell'animazione: il treno accelera da dove si trova, senza salti
+    afterRenderEffect(() => {
+      const el = this.track()?.nativeElement;
+      const rate = this.speed();
+      this.duration();
+      el?.getAnimations().forEach((a) => (a.playbackRate = rate));
+    });
     const timers: ReturnType<typeof setTimeout>[] = [];
     inject(DestroyRef).onDestroy(() => timers.forEach(clearTimeout));
     effect(() => {

@@ -5,7 +5,7 @@
   <div class="train relative overflow-hidden pb-4 pt-9" role="marquee" aria-label="Il treno con gli auguri in fila">
     <div class="garland pointer-events-none absolute inset-x-0 top-0 h-3" aria-hidden="true"></div>
     <div class="rail absolute inset-x-0 bottom-2 h-2" aria-hidden="true"></div>
-    <div class="track flex w-max items-end" [style.animation-duration]="duration()">
+    <div #track class="track flex w-max items-end" [style.animation-duration]="duration()">
       @for (w of loop(); track $index) {
         @if (w.loco) {
           <!-- locomotiva a vapore natalizia -->
@@ -110,5 +110,14 @@
     <p class="relative mt-0.5 font-mono text-[15px] font-black leading-snug tracking-wider text-[#eaffd8]">{{ v.text }}</p>
   </ng-template>
 
-  <p class="mt-1 text-center text-[11px] text-[#e7a3ad]/60">passa sopra il treno con il mouse per fermarlo e leggere</p>
+  <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
+    <!-- più veloce: ×1 → ×1,5 → ×2 → ×3 → ×4, poi si torna a ×1 -->
+    <button type="button" (click)="faster()"
+      class="rounded-full border border-[#f0d283]/60 bg-[#f0d283]/10 px-4 py-1.5 text-sm font-bold text-[#f0d283] transition hover:bg-[#f0d283]/25 active:scale-95"
+      [attr.aria-label]="isMax() ? 'Velocità al massimo: torna normale' : 'Fai andare il treno più veloce'">
+      @if (isMax()) { 🐢 Torna normale } @else { 🚂💨 Più veloce }
+      <span class="ml-1.5 rounded bg-black/30 px-1.5 py-px font-mono text-xs tabular-nums">×{{ speed() }}</span>
+    </button>
+    <p class="text-[11px] text-[#e7a3ad]/60">passa sopra il treno con il mouse per fermarlo e leggere</p>
+  </div>
 </section>
