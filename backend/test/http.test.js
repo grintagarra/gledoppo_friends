@@ -87,6 +87,39 @@ test('il messaggio porta il nome di chi ha fatto l’accesso; l’admin azzera l
   assert.equal((await call('DELETE', '/api/offerte', { token: victor })).status, 200);
 });
 
+test('commenti e reazioni: servono il PIN; l’autore è chi ha fatto l’accesso', async () => {
+  const antonio = await login('2222', '10.0.0.2');
+  const msg = (await call('POST', '/api/messages', { token: antonio, body: { text: 'Pizza?' } })).body;
+  assert.equal((await call('POST', `/api/messages/${msg.id}/comments`, { body: { text: 'sì' } })).status, 401);
+  assert.equal((await call('PUT', `/api/messages/${msg.id}/reaction`, { body: { kind: 'cuore' } })).status, 401);
+  const victor = await login('1111', '10.0.0.1');
+  const c = await call('POST', `/api/messages/${msg.id}/comments`, { token: victor, body: { text: 'Sì!', author: 'Babbo Natale' } });
+  assert.equal(c.status, 201);
+  assert.equal(c.body.author, 'Victor');
+  const r = await call('PUT', `/api/messages/${msg.id}/reaction`, { token: victor, body: { kind: 'ridere' } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.reactions.ridere, [1]);
+  assert.equal((await call('PUT', `/api/messages/${msg.id}/reaction`, { token: victor, body: { kind: 'boh' } })).status, 400);
+  assert.equal((await call('POST', '/api/messages/99999/comments', { token: victor, body: { text: 'x' } })).status, 404);
+  const shown = (await call('GET', '/api/messages')).body.find((m) => m.id === msg.id);
+  assert.equal(shown.comments[0].text, 'Sì!');
+  assert.deepEqual((await call('PUT', `/api/messages/${msg.id}/reaction`, { token: victor, body: { kind: null } })).body.reactions.ridere, []);
+});
+
+test('foto del messaggio: si manda con il messaggio e si scarica da /api/foto', async () => {
+  const antonio = await login('2222', '10.0.0.2');
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+  const m = await call('POST', '/api/messages', { token: antonio, body: { text: 'Neve!', photo: png } });
+  assert.equal(m.status, 201);
+  const res = await fetch(base + m.body.photo);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'image/png');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal((await fetch(base + '/api/foto/..%2Fstate.json')).status, 404);
+  assert.equal((await fetch(base + '/api/foto/999-1.png')).status, 404);
+  assert.equal((await call('POST', '/api/messages', { token: antonio, body: { text: 'x', photo: 'data:text/html;base64,PGI+' } })).status, 400);
+});
+
 test('5 PIN sbagliati bloccano solo quel telefono, non tutti', async () => {
   for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/login', { body: { pin: '9999' }, ip: '10.0.0.66' })).status, 401);
   assert.equal((await call('POST', '/api/login', { body: { pin: '2222' }, ip: '10.0.0.66' })).status, 429);

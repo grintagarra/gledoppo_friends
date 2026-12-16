@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AppState, Effect, Message, NamedItem, Offerta, Person, WsMessage } from './models';
+import { AppState, Effect, Message, MessageComment, NamedItem, Offerta, Person, Reaction, WsMessage } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class LightsService {
@@ -46,8 +46,30 @@ export class LightsService {
   }
 
   /** Lascia un messaggio sul trenino (serve il PIN: l'autore lo mette il backend); tutti lo ricevono via WebSocket */
-  sendMessage(text: string) {
-    return this.http.post<Message>('/api/messages', { text });
+  sendMessage(text: string, photo?: string | null) {
+    return this.http.post<Message>('/api/messages', photo ? { text, photo } : { text });
+  }
+
+  /** Commenta un messaggio del trenino (serve il PIN): diventa un vagoncino agganciato dietro al messaggio */
+  commentMessage(id: number, text: string) {
+    return this.http.post<MessageComment>(`/api/messages/${id}/comments`, { text });
+  }
+
+  /** Mette, cambia o toglie (null) la propria reazione a un messaggio. Ottimistico: il WebSocket conferma. */
+  react(id: number, personId: number, kind: Reaction | null) {
+    this.messages.update((list) =>
+      list.map((m) => {
+        if (m.id !== id) return m;
+        const reactions: Partial<Record<Reaction, number[]>> = {};
+        for (const [k, ids] of Object.entries(m.reactions ?? {}) as [Reaction, number[]][]) reactions[k] = ids.filter((x) => x !== personId);
+        if (kind) reactions[kind] = [...(reactions[kind] ?? []), personId];
+        return { ...m, reactions };
+      }),
+    );
+    this.http.put<Message>(`/api/messages/${id}/reaction`, { kind }).subscribe({
+      // se non va (es. messaggio azzerato nel frattempo) si torna alla lista vera
+      error: () => this.http.get<Message[]>('/api/messages').subscribe((m) => this.messages.set(m)),
+    });
   }
 
   /** Gira la ruota «Chi offre…?» del reparto: l'estrazione la fa il server */

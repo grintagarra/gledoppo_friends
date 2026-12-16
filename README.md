@@ -66,6 +66,10 @@ azzerano i vincitori da `/admin`.
 
 Un **solo treno** con tutti gli auguri in fila, in ordine di arrivo: ogni vagone (incartato da regalo) mostra il suo
 numero nella fila («n° 12»), l'autore e il testo; il più recente ha «NUOVO!». Passando il mouse sopra il treno si ferma.
+Il treno parte alla velocità massima, **×4**; sotto c'è il pulsante **«🐢 Più lento»** che lo rallenta a ogni clic:
+×4 → ×3 → ×2 → ×1,5 → ×1, poi «🚂💨 Torna veloce» riporta a ×4. Cambia velocità da dove si trova, senza salti
+(`playbackRate` dell'animazione); la scelta resta salvata nel browser di chi la fa (non cambia per gli altri, chiave
+`trenino-velocita-v2`: le scelte salvate prima, quando si partiva da ×1, non valgono più).
 Sul lato sinistro del vagone sporge il **volto di chi ha scritto** (la foto da `public/volti/` se c'è, altrimenti
 l'avatar disegnato, sul colore della sua luce), anche nel vagone che si schianta: l'autore si cerca per nome tra le persone,
 quindi chi non c'è più (o «Anonimo») resta senza volto. Il vagone del Grinch invece non cambia: mostra sempre la faccia del Grinch.
@@ -75,6 +79,27 @@ treno, al centro della parte visibile**: «💥 CRASH!», schizzi di neve e scin
 parcheggiato lì, in evidenza con «NUOVO!», per circa 7 secondi, poi sparisce e resta il suo vagone nella fila.
 Sotto il titolo c'è subito il treno: niente tappe, riga di stato o spiegazione «Come funziona?». I messaggi li salva
 il backend (`messages.json`). Componente: `components/layout/trenino/`.
+
+**La foto del messaggio (cartolina).** Scrivendo un augurio si può aggiungere **una foto**, facoltativa: nel modulo
+sotto il campo del testo c'è il riquadro tratteggiato «Trascina qui una foto o clicca per sceglierla». Scelta la foto,
+il riquadro la mostra con il nome del file, «Cambia» e «Togli». Sul treno la foto diventa la **cartolina in cima al
+vagone** (cornice crema e francobollo «IPM»), con il testo sotto sul colore del vagone; c'è anche nel vagone che si
+schianta. Il browser la rimpicciolisce prima di mandarla (lato lungo 960 px, JPEG, al massimo ~560 KB; si possono
+scegliere foto fino a 15 MB, anche dal telefono, già raddrizzate): `core/photo.ts`. Il backend la accetta solo se è
+davvero un JPEG, PNG o WebP (controlla i primi byte) e al massimo 600 KB, la salva in `/app/data/foto/<id>-<istante>.<ext>`
+e la serve da `/api/foto/…` (cache lunga, `nosniff`). «Azzera messaggi» non cancella i file delle foto.
+
+**Commenti e reazioni.** Ogni augurio si può commentare: il commento diventa un **vagoncino** più piccolo, color
+crema, agganciato dietro al suo vagone con un gancio tratteggiato. Il vagoncino ha in cima una striscia del colore
+del messaggio, il volto di chi ha scritto e la scritta «↳ n° 12 · Nome», così si capisce a chi risponde anche mentre
+il treno scorre. Un commento con una parolaccia si copre di `#` come gli auguri: vagoncino verde chiaro con la faccia del Grinch.
+Sotto il testo di ogni vagone ci sono **4 reazioni**: **❤️ Mi piace · 😂 Che ridere · 🎄 Auguri! · 👎 Non mi piace**, con il conteggio.
+Ognuno ne mette **una sola** per messaggio: cliccandone un'altra la cambia, ricliccando la sua la toglie; la propria
+è dorata. Passando il mouse su una reazione si vede chi l'ha messa. Reagire e commentare richiedono il PIN: senza,
+le reazioni si vedono ma non si cliccano e «+ Commenta» non c'è. «+ Commenta» apre una finestra fuori dal treno
+(che intanto continua a correre) con il messaggio citato, il campo (140 caratteri) e «Aggancia 🚃»; Esc o «Annulla» chiudono.
+Al massimo 30 commenti per messaggio. Commenti e reazioni sono salvati dentro `messages.json` (`comments`, e
+`reactions` come `{ idPersona: "cuore" | "ridere" | "auguri" | "giu" }`) e arrivano a tutti via WebSocket; «Azzera messaggi» toglie anche loro.
 
 ### La slitta di IPM (home)
 
@@ -391,6 +416,7 @@ Tutto sta nel volume Docker `backend-data`, montato nel container in **`/app/dat
 | `state.json` | persone e luci (nome, reparto, LED, colore, avatar…) |
 | `messages.json` | messaggi del trenino degli auguri |
 | `messages.json.bak` | copia fatta dall'ultimo «Azzera messaggi» (se c'è stato) |
+| `foto/` | foto dei messaggi (cartoline dei vagoni), `<id messaggio>-<istante>.<jpg\|png\|webp>` |
 | `offerte.json` | chi offre cosa |
 | `pin.json` | impronte dei PIN (non i PIN in chiaro) |
 | `state.json.bak-avatar` | copia fatta da `scripts/avatar-genere.js` |
@@ -437,8 +463,11 @@ docker compose cp backend:/app/data/messages.json ./messages.json
 | GET    | `/api/admin/pins`         | – → id delle persone con PIN           | admin |
 | POST   | `/api/admin/pins/:id`     | – → `{ id, name, pin }` nuovo PIN casuale | admin |
 | GET    | `/api/effects`            | – (nomi di effetti e palette)          | tutti |
-| GET    | `/api/messages`           | messaggi del trenino degli auguri (`grinch: true` = c’era una parolaccia, testo tutto `#`) | tutti |
-| POST   | `/api/messages`           | `{ text }`: l'autore è chi ha fatto l'accesso (un `author` nel body viene ignorato) | con PIN |
+| GET    | `/api/messages`           | messaggi del trenino degli auguri (`grinch: true` = c’era una parolaccia, testo tutto `#`), ognuno con `comments` e `reactions` (`{ cuore: [id…], ridere: [id…], auguri: [id…], giu: [id…] }`) | tutti |
+| POST   | `/api/messages`           | `{ text, photo? }`: l'autore è chi ha fatto l'accesso (un `author` nel body viene ignorato); `photo` = data URL `data:image/jpeg\|png\|webp;base64,…`, massimo 600 KB | con PIN |
+| GET    | `/api/foto/:file`         | la foto di un messaggio (il campo `photo` dei messaggi è già questo indirizzo) | tutti |
+| POST   | `/api/messages/:id/comments` | `{ text }` → il commento (vagoncino); autore = chi ha fatto l'accesso | con PIN |
+| PUT    | `/api/messages/:id/reaction` | `{ kind: "cuore" \| "ridere" \| "auguri" \| "giu" \| null }`: mette, cambia o toglie (`null`) la propria reazione; risponde il messaggio | con PIN |
 | DELETE | `/api/messages`           | azzera tutti i messaggi (copia in `messages.json.bak`); risponde `{ cleared }` | admin |
 | GET    | `/api/offerte`            | – → `{ <reparto>: { personId, name, at, by, giri } }` | tutti |
 | POST   | `/api/offerte/:dept`      | – → estrae il vincitore del reparto    | con PIN, proprio reparto (admin: tutti) |

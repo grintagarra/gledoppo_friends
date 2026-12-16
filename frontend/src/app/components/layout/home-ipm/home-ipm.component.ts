@@ -14,6 +14,7 @@ import { SlittaComponent } from '../slitta/slitta.component';
 import { GrinchListaComponent } from '../grinch-lista/grinch-lista.component';
 import { AccountChipComponent } from '../../shared/account-chip/account-chip.component';
 import { TreninoComponent } from '../trenino/trenino.component';
+import { MAX_INPUT_MB, shrinkPhoto } from '../../../core/photo';
 
 // Home "IPM": al posto dell'albero le lettere aziendali in stile insegna da luna park, color bordeaux.
 // Sulle lettere ci sono 32 lampadine: una per persona (scorta escluse), in ordine di LED.
@@ -63,6 +64,41 @@ export class HomeIpmComponent {
   readonly notice = signal('');
   readonly error = signal('');
 
+  // --- foto del messaggio (facoltativa, una sola): diventa la cartolina in cima al vagone
+  /** foto già rimpicciolita (data URL JPEG), null = nessuna */
+  readonly photo = signal<string | null>(null);
+  readonly photoName = signal('');
+  readonly photoBusy = signal(false);
+  readonly photoDrag = signal(false);
+  readonly maxPhotoMb = MAX_INPUT_MB;
+  async takePhoto(file: File | null | undefined) {
+    this.photoDrag.set(false);
+    if (!file) return;
+    this.error.set('');
+    this.photoBusy.set(true);
+    try {
+      this.photo.set(await shrinkPhoto(file));
+      this.photoName.set(file.name);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
+  pickPhoto(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    this.takePhoto(input.files?.[0]);
+    input.value = ''; // la stessa foto si può riscegliere dopo averla tolta
+  }
+  dropPhoto(ev: DragEvent) {
+    ev.preventDefault();
+    this.takePhoto(ev.dataTransfer?.files?.[0]);
+  }
+  removePhoto() {
+    this.photo.set(null);
+    this.photoName.set('');
+  }
+
   readonly anyOn = computed(() => this.bulbs().some((b) => b.person?.on));
   readonly onCount = computed(() => this.bulbs().filter((b) => b.person?.on).length);
   readonly percent = computed(() => Math.round((this.svc.brightness() / 255) * 100));
@@ -98,9 +134,10 @@ export class HomeIpmComponent {
     if (!text || this.sending()) return;
     this.sending.set(true);
     this.error.set('');
-    this.svc.sendMessage(text).subscribe({
+    this.svc.sendMessage(text, this.photo()).subscribe({
       next: (m) => {
         this.text.set('');
+        this.removePhoto();
         this.sending.set(false);
         // il backend copre le parolacce con #: lo dico a chi ha scritto
         this.notice.set(

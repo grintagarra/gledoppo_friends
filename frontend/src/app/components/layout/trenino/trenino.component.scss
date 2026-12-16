@@ -257,6 +257,26 @@
   to { transform: translate(-10px, -10px); opacity: 0; }
 }
 
+/* vagoncini dei commenti: ruote più piccole */
+.wheel-c {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+}
+
+/* commento con parolaccia: vagoncino verde chiaro */
+.is-grinch-c {
+  background: #dcefc9;
+}
+
+/* reazioni: piccolo salto al passaggio; senza PIN restano da guardare */
+.reaction:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.reaction:disabled {
+  cursor: default;
+}
+
 .is-new {
   box-shadow: 0 0 22px rgb(240 210 131 / .7);
 }

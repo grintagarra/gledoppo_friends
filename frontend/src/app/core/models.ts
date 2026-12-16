@@ -62,7 +62,25 @@ export interface Message {
   at: string; // ISO
   /** c'era una parolaccia: testo tutto coperto di #, l'autore è un Grinch */
   grinch?: boolean;
+  /** foto del messaggio (indirizzo /api/foto/…): la «cartolina» in cima al vagone */
+  photo?: string;
+  /** commenti: vagoncini agganciati dietro al messaggio */
+  comments?: MessageComment[];
+  /** per ogni reazione gli id delle persone che l'hanno messa (una a testa) */
+  reactions?: Partial<Record<Reaction, number[]>>;
 }
+
+/** Commento a un messaggio del trenino */
+export interface MessageComment {
+  id: number;
+  author: string;
+  text: string;
+  at: string; // ISO
+  grinch?: boolean;
+}
+
+/** Le 4 reazioni del trenino: ❤️ Mi piace, 😂 Che ridere, 🎄 Auguri, 👎 Non mi piace */
+export type Reaction = 'cuore' | 'ridere' | 'auguri' | 'giu';
 
 /** «Chi offre…?»: ultimo vincitore estratto per un reparto */
 export interface Offerta {

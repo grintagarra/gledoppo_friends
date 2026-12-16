@@ -5,7 +5,8 @@ import { config } from './config.js';
 import { Store } from './store.js';
 import { Auth } from './auth.js';
 import { seedPeople, seedPins } from './seed.js';
-import { MessageStore } from './messages.js';
+import path from 'node:path';
+import { MessageStore, PHOTO_NAME } from './messages.js';
 import { OfferteStore } from './offerte.js';
 import { Wled } from './wled.js';
 import { WledHttp } from './wled-http.js';
@@ -29,7 +30,8 @@ const app = express();
 // IP vero del client dietro nginx (X-Forwarded-For impostato da nginx.conf), per il blocco dei PIN sbagliati.
 // Ci si fida solo dei proxy su rete locale/docker: un client esterno non può falsificarlo.
 app.set('trust proxy', 'loopback, uniquelocal');
-app.use(express.json());
+// 1 MB: ci sta la foto di un messaggio (massimo 600 KB, mandata in base64)
+app.use(express.json({ limit: '1mb' }));
 
 const snapshot = () => ({ ...store.get(), device: wled.status() });
 
@@ -92,7 +94,16 @@ app.get('/api/messages', (_req, res) => res.json(messages.list()));
 // scrivere sul trenino: serve il PIN, e l'autore è chi ha fatto l'accesso (il nome nel body viene ignorato)
 // Express 5: gli errori delle funzioni async arrivano da soli alla gestione errori qui sotto
 app.delete('/api/messages', auth.admin, async (_req, res) => res.json(await messages.clear()));
-app.post('/api/messages', auth.required, (req, res) => res.status(201).json(messages.add({ text: req.body?.text, author: req.user.name })));
+app.post('/api/messages', auth.required, (req, res) => res.status(201).json(messages.add({ text: req.body?.text, photo: req.body?.photo, author: req.user.name })));
+// foto dei messaggi (la cartolina del vagone): il nome ha l'istante dentro, quindi non cambia mai e si può tenere in cache
+app.get('/api/foto/:file', (req, res, next) => {
+  if (!PHOTO_NAME.test(req.params.file)) return next(Object.assign(new Error('Foto non trovata'), { status: 404 }));
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path.resolve(messages.photoDir, req.params.file), { maxAge: '30d', immutable: true }, (err) => err && next(Object.assign(new Error('Foto non trovata'), { status: 404 })));
+});
+// commenti (vagoncini agganciati dietro al messaggio) e reazioni (❤️ 😂 🎄 👎, una a testa): serve il PIN
+app.post('/api/messages/:id/comments', auth.required, (req, res) => res.status(201).json(messages.comment(req.params.id, { text: req.body?.text, author: req.user.name })));
+app.put('/api/messages/:id/reaction', auth.required, (req, res) => res.json(messages.react(req.params.id, req.user.id, req.body?.kind ?? null)));
 
 // «Chi offre…?»: vincitori di ogni reparto (tabellone della home) ed estrazione fatta dal server
 app.get('/api/offerte', (_req, res) => res.json(offerte.list()));

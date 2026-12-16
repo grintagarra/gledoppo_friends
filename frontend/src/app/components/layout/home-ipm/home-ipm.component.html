@@ -153,20 +153,50 @@
       @if (auth.user(); as u) {
         <!-- l'autore è chi ha fatto l'accesso con il PIN: niente nomi inventati -->
         <form (submit)="$event.preventDefault(); send()"
-              class="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-[#d4a437]/40 bg-[#1c0a10]/80 p-3 backdrop-blur sm:flex-row sm:items-center">
-          <span class="flex shrink-0 items-center gap-2 px-1 text-sm text-[#e7a3ad]" title="Il nome lo prendiamo dal tuo PIN">
-            <span class="grid size-8 place-items-center rounded-full bg-[#d4a437]/20 font-serif font-bold text-[#f0d283]" aria-hidden="true">{{ u.name.charAt(0) }}</span>
-            <span>da <b class="text-[#f6e4ad]">{{ u.name }}</b></span>
-          </span>
-          <div class="relative flex-1">
-            <input [value]="text()" (input)="text.set($any($event.target).value)" maxlength="140" placeholder="Scrivi un augurio da far viaggiare sul trenino…" required
-                   class="w-full rounded-xl border border-[#d4a437]/30 bg-[#2a050d]/70 py-2.5 pl-3 pr-14 text-sm text-[#fbf3d9] placeholder:text-[#e7a3ad]/60 outline-none focus:border-[#f0d283]" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tabular-nums text-[#e7a3ad]/70">{{ 140 - text().length }}</span>
+              class="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-[#d4a437]/40 bg-[#1c0a10]/80 p-3 backdrop-blur">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span class="flex shrink-0 items-center gap-2 px-1 text-sm text-[#e7a3ad]" title="Il nome lo prendiamo dal tuo PIN">
+              <span class="grid size-8 place-items-center rounded-full bg-[#d4a437]/20 font-serif font-bold text-[#f0d283]" aria-hidden="true">{{ u.name.charAt(0) }}</span>
+              <span>da <b class="text-[#f6e4ad]">{{ u.name }}</b></span>
+            </span>
+            <div class="relative flex-1">
+              <input [value]="text()" (input)="text.set($any($event.target).value)" maxlength="140" placeholder="Scrivi un augurio da far viaggiare sul trenino…" required
+                     aria-label="Il tuo augurio"
+                     class="w-full rounded-xl border border-[#d4a437]/30 bg-[#2a050d]/70 py-2.5 pl-3 pr-14 text-sm text-[#fbf3d9] placeholder:text-[#e7a3ad]/60 outline-none focus:border-[#f0d283]" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tabular-nums text-[#e7a3ad]/70">{{ 140 - text().length }}</span>
+            </div>
           </div>
-          <button type="submit" [disabled]="!text().trim() || sending()"
-                  class="rounded-xl bg-linear-to-b from-[#f0d283] to-[#d4a437] px-5 py-2.5 text-sm font-black text-[#2a050d] transition active:scale-95 disabled:opacity-40">
-            Fallo partire 🚂
-          </button>
+          <!-- foto facoltativa (una sola): diventa la cartolina in cima al vagone -->
+          @if (photo(); as p) {
+            <div class="relative flex h-28 items-end justify-between gap-2 rounded-xl bg-cover bg-center p-2 shadow-[inset_0_0_0_3px_#fbf3d9]" [style.background-image]="'url(' + p + ')'">
+              <span class="max-w-[60%] truncate rounded-md bg-black/60 px-2 py-1 text-xs text-[#fbf3d9]">{{ photoName() }}</span>
+              <span class="flex gap-1.5">
+                <label class="relative flex h-9 cursor-pointer items-center rounded-lg bg-black/60 px-3 text-xs font-bold text-[#f0d283] focus-within:outline-2 focus-within:outline-[#f0d283]">
+                  <input type="file" accept="image/*" (change)="pickPhoto($event)" class="absolute size-px opacity-0" />Cambia
+                </label>
+                <button type="button" (click)="removePhoto()" class="h-9 rounded-lg bg-black/60 px-3 text-xs font-bold text-[#fbf3d9]">Togli</button>
+              </span>
+            </div>
+          } @else {
+            <label (dragover)="$event.preventDefault(); photoDrag.set(true)" (dragleave)="photoDrag.set(false)" (drop)="dropPhoto($event)"
+                   class="relative flex h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-3 text-center transition focus-within:outline-2 focus-within:outline-[#f0d283]"
+                   [class]="photoDrag() ? 'border-[#f0d283] bg-[#f0d283]/15' : 'border-[#f0d283]/50 bg-[#f0d283]/5 hover:bg-[#f0d283]/10'">
+              <input type="file" accept="image/*" (change)="pickPhoto($event)" class="absolute size-px opacity-0" />
+              @if (photoBusy()) {
+                <span class="text-sm font-bold text-[#f0d283]">Preparo la foto…</span>
+              } @else {
+                <svg viewBox="0 0 24 24" class="size-6 text-[#f0d283]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
+                <span class="text-sm font-bold text-[#f0d283]">Trascina qui una foto o clicca per sceglierla</span>
+                <span class="text-xs text-[#e7a3ad]">Facoltativa · 1 sola · diventa la cartolina del tuo vagone</span>
+              }
+            </label>
+          }
+          <div class="flex justify-end">
+            <button type="submit" [disabled]="!text().trim() || sending() || photoBusy()"
+                    class="rounded-xl bg-linear-to-b from-[#f0d283] to-[#d4a437] px-5 py-2.5 text-sm font-black text-[#2a050d] transition active:scale-95 disabled:opacity-40">
+              Fallo partire 🚂
+            </button>
+          </div>
         </form>
       } @else {
         <p class="mx-auto mt-6 w-full max-w-3xl rounded-2xl border border-dashed border-[#d4a437]/40 bg-[#1c0a10]/80 px-4 py-3 text-center text-sm text-[#f6e4ad]">
