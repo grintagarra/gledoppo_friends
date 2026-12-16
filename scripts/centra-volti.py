@@ -42,6 +42,7 @@ VISI = {
     'irene':        (0.45, 0.52, None),
     'jessica':      (0.50, 0.60, None),
     'lorenzo':      (0.50, 0.54, None),
+    'loris':        (0.50, 0.55, None),
     'macwell':      (0.50, 0.50, None),
     'maria':        (0.55, 0.45, 0.85),
     'martina-a':    (0.45, 0.47, None),

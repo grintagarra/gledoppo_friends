@@ -355,8 +355,9 @@ accenti, spazi e punti sostituiti da `-`, estensione `.png`:
 | Martina C. | `martina-c.png` |
 | Maurizio | `maurizio.png` |
 | Harold | `harold.png` |
+| Loris | `loris.png` |
 
-Senza foto (hanno ancora l'avatar disegnato e il cappellino): Giuseppe P., Loris, Daniele V.
+Senza foto (hanno ancora l'avatar disegnato e il cappellino): Giuseppe P., Daniele V.
 
 Le foto così come sono arrivate (prima del ritaglio e del cambio di nome) restano in `volti-originali/`.
 
